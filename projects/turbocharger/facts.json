@@ -1,0 +1,97 @@
+{
+  "slug": "turbocharger",
+  "taxonomy": "continuous-flow",
+  "variant": "Single-scroll automotive exhaust turbocharger with internal turbine-side bypass wastegate, bottom-hinged crank-arm actuator, and oil-lubricated CHRA (floating bronze journal bearings + compressor-end thrust bearing)",
+  "claims": [
+    {
+      "id": "C1",
+      "statement": "Automotive turbocharger shafts spin around 150,000 RPM (2,500 rev/s; 0.40 ms per revolution; 5 continuous revolutions = 2.00 ms)",
+      "value": 150000,
+      "unit": "RPM",
+      "source": "DieselNet Turbocharger Fundamentals; MotoIQ Turbocharger Bearing & Dynamics"
+    },
+    {
+      "id": "C2",
+      "statement": "Internal wastegate diverts hot exhaust upstream of the turbine wheel via a bottom-hinged (+36 deg CCW) flapper and merges it downstream into the turbine exit / downpipe (-X)",
+      "value": 36,
+      "unit": "deg CCW flapper swing",
+      "source": "BR-Turbo / GCG Turbochargers Internal Wastegate Engineering; Wikipedia Wastegate"
+    },
+    {
+      "id": "C3",
+      "statement": "Radial-inflow turbine and backswept centrifugal compressor are rigidly locked on one shaft rotating CW viewed from +X (d(shaftAngle)/dt < 0), with tangential -Z back exhaust entry and +Z front boost discharge",
+      "value": -1,
+      "unit": "CW viewed from +X compressor inlet",
+      "source": "DieselNet; Concepts NREC / Centrifugal Impeller Backsweep Mechanics"
+    },
+    {
+      "id": "C4",
+      "statement": "Fully-floating bronze journal bearings rotate at ~40% of shaft speed on dual inner+outer hydrodynamic oil films (1.5-4.0 bar top feed, central vertical gravity drain)",
+      "value": 0.4,
+      "unit": "bushing/shaft angular ratio",
+      "source": "GCG Turbochargers; DieselNet Hydrodynamic Lubrication"
+    },
+    {
+      "id": "C5",
+      "statement": "High-performance boost reaches ~1.8 bar gauge while the compressor-end thrust bearing and collar absorb horizontal axial loads",
+      "value": 1.8,
+      "unit": "BAR gauge",
+      "source": "DieselNet; MotoIQ Axial Thrust Load Analysis"
+    }
+  ],
+  "rotationPolicy": {
+    "axis": "+X",
+    "coupledBodies": ["shaft", "turbineWheel", "compressorWheel", "floatingBushings(0.4x)"],
+    "signRule": "d(shaftAngle)/dt < 0 (CW viewed from +X compressor inlet); hot swirl (-Z tangential entry), cold swirl (+Z tangential exit), and arc3D arrows all use decreasing angle (dAlpha/dt < 0); compressor backswept tips curve +Z at top (+Y)"
+  },
+  "realSpeedHonesty": {
+    "physicalFrequencyHz": 2500.0,
+    "videoFps": 30,
+    "isAliased": true,
+    "visualStrategy": "High-speed strobe rotation with translucent radial motion-blur discs and pure-ASCII badge 150K RPM STROBE (mode: REAL)"
+  },
+  "misconceptionsChecked": [
+    {
+      "id": "M1",
+      "trap": "Confusing hot-side wastegate bypass with cold-side blow-off valve (BOV) flutter",
+      "mitigation": "Route wastegate strictly on hot turbine exit cone bypassing into downpipe (-X) and synthesize exhaust bypass roar/hiss instead of BOV flutter",
+      "verified": true
+    },
+    {
+      "id": "M2",
+      "trap": "Misrepresenting continuous steady-flow turbomachinery as a sequential discrete cycle",
+      "mitigation": "Use continuous-flow taxonomy with 2.00 MS (5 continuous revolutions @ 150K RPM), spatial zone headers (no 1..5 sequence numbers), and continuous rotation across every shot",
+      "verified": true
+    },
+    {
+      "id": "M3",
+      "trap": "Opposite swirl or non-tangential volute inlet/outlet geometry",
+      "mitigation": "Place downward exhaust inlet tangentially on -Z rear wall, upward boost outlet tangentially on +Z front wall, unify dAlpha/dt < 0 on shaft, spirals, and arc3D arrows, and enforce in assertions.mjs",
+      "verified": true
+    },
+    {
+      "id": "M4",
+      "trap": "Wastegate bypass venting toward CHRA, pushrod colliding with inlet pipe, or inverted flapper hinge",
+      "mitigation": "Lock bottom hinge at (-8.2, +2.2) so -X pushrod (Z=+1.85, clear of -Z inlet at Z=-3.4) and -X backpressure both open flapper +36 deg CCW into downpipe; assert bypass flows -X into downpipe",
+      "verified": true
+    },
+    {
+      "id": "M5",
+      "trap": "Showing slow 2.6 rev/s spin labeled as 150,000 RPM Real Speed without aliasing disclosure",
+      "mitigation": "Add radial motion-blur strobe discs and pure-ASCII badge 150K RPM STROBE (mode: REAL)",
+      "verified": true
+    },
+    {
+      "id": "M6",
+      "trap": "Center-mounted thrust bearing or static single-film journal bushings",
+      "mitigation": "Mount thrust bearing + collar on compressor end (X=+2.35), model dual inner (0.08) + outer (0.12) oil films inside chraBoreR=1.40, and rotate both floating bronze sleeves at 0.40x shaft speed",
+      "verified": true
+    }
+  ],
+  "adversarialReview": {
+    "status": "PASS",
+    "reviewer": "Adversarial Fact-Checker (research subagent)",
+    "checkedAt": "2026-12-22 11:25 (KST)",
+    "notes": "Round 1 BLOCKED (C1-C6, H1-H5, M1-M3). Round 2 re-audit PASS: all Critical, High, and Medium findings mathematically resolved."
+  }
+}

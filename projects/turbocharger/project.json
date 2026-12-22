@@ -1,0 +1,117 @@
+{
+  "slug": "turbocharger",
+  "title": "How Turbochargers Work (3D Cutaway)",
+  "mode": "topic",
+  "taxonomy": "continuous-flow",
+  "created": "2026-12-22",
+  "episode": "ep01-turbocharger",
+  "exportFile": "turbocharger.mp4",
+  "hudLanguage": "en",
+  "factsFile": "./facts.json",
+  "ui": {
+    "preset": "minimal-kinetic",
+    "slots": {
+      "speedBadge": {
+        "rightTagSlow": "150K RPM",
+        "rightTagReal": "30FPS"
+      },
+      "callouts": {
+        "anchorColors": {
+          "EXHAUST_INLET": "#ff8238",
+          "TURBINE_HOUSING": "#ff8238",
+          "TURBINE_WHEEL": "#ff8238",
+          "EXHAUST_OUTLET": "#ff8238",
+          "SHAFT": "#58b4ff",
+          "JOURNAL_BEARING": "#ffd836",
+          "THRUST_BEARING": "#ffd836",
+          "OIL_FEED": "#58b4ff",
+          "COMPRESSOR_WHEEL": "#4beeff",
+          "AIR_INLET": "#4beeff",
+          "BOOST_OUTLET": "#4beeff",
+          "WASTEGATE": "#ff5c44",
+          "ACTUATOR": "#58b4ff"
+        }
+      },
+      "edgeMeters": {
+        "visible": true,
+        "left": { "label": "HOT", "field": "hotHeat", "minVal": 520, "maxVal": 950, "unit": "C", "decimals": 0 },
+        "right": { "label": "BAR", "field": "boostBar", "minVal": 0.0, "maxVal": 1.8, "unit": "", "decimals": 1 }
+      }
+    }
+  },
+  "video": {
+    "nativeWidth": 270,
+    "nativeHeight": 480,
+    "outputWidth": 1080,
+    "outputHeight": 1920,
+    "fps": 30,
+    "durationSec": 40.0
+  },
+  "cycle": {
+    "totalMs": 2.0,
+    "unit": "MS",
+    "totalLabel": "5 REVS (2.0 MS)",
+    "stages": [
+      "EXHAUST",
+      "TURBINE",
+      "SHAFT",
+      "COMP",
+      "BOOST"
+    ]
+  },
+  "previewTimes": [
+    0.4,
+    2.2,
+    5.5,
+    10.8,
+    13.8,
+    17.8,
+    20.5,
+    24.5,
+    27.2,
+    30.8,
+    33.2,
+    36.2,
+    38.8
+  ],
+  "diagTimes": [
+    5.2,
+    11.5,
+    14.5,
+    19.5,
+    25.2,
+    31.5,
+    33.2,
+    36.0,
+    38.8
+  ],
+  "kinematicContract": {
+    "modelModule": "./engine/src/turbochargerModel.js",
+    "modelClass": "TurbochargerScene",
+    "timelineModule": "./engine/src/timeline.js",
+    "assertionsModule": "./scripts/assertions.mjs",
+    "minAnchors": 13,
+    "bounds": {
+      "wastegateLift": [
+        0.0,
+        1.0
+      ],
+      "boostBar": [
+        0.0,
+        1.8
+      ],
+      "rpmNormalized": [
+        0.0,
+        1.0
+      ],
+      "hotHeat": [
+        0.0,
+        1.0
+      ],
+      "coldCharge": [
+        0.0,
+        1.0
+      ]
+    }
+  }
+}

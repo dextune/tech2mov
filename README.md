@@ -1,10 +1,11 @@
-# Pixel Movie (`pixel-movie`)
+# Tech2Mov (`tech2mov`)
 
 Code-driven **8-bit 3D cutaway pixel engineering Shorts** (`1080×1920`, `30fps`, `40.0s`) framework and project collection.
 
 Everything is reproducible from code: Three.js WebGL2 (`270×480` native render -> `4×` nearest-neighbor upscale), ordered Bayer 4×4 dithering, 1px depth outline, pixel bloom, built-in 5×7 English bitmap HUD (with optional Unicode dot fallback), Python (`numpy`/`scipy`) 8-bit dark synthwave BGM and mechanical SFX synthesis, and Playwright/FFmpeg automated QA.
 
 - **Production Standards & Agent SOP**: [AGENTS.md](./AGENTS.md)
+- **HUD & UI Customization Guide**: [docs/ui-customization-guide.md](./docs/ui-customization-guide.md)
 
 ---
 
@@ -34,7 +35,7 @@ Everything is reproducible from code: Three.js WebGL2 (`270×480` native render 
 ## Workspace Architecture
 
 ```text
-pixel-movie/
+tech2mov/
 ├── AGENTS.md                              # Dual-mode SOP and production/QA master guide
 ├── README.md                              # Project overview, showcase, setup, and CLI guide
 ├── requirements.txt                       # Python dependencies (playwright, numpy, scipy)

@@ -1,4 +1,4 @@
-# Pixel Movie Workspace Guide (`AGENTS.md`)
+# Tech2Mov Workspace Guide (`AGENTS.md`)
 
 This workspace is a standard guide for systematically planning, modeling, animating, synthesizing audio, rendering, and inspecting **code-driven 8-bit 3D cutaway pixel engineering Shorts**.
 
@@ -9,25 +9,29 @@ This workspace is a standard guide for systematically planning, modeling, animat
 ## 1. Workspace Folder Structure
 
 ```text
-pixel-movie/
+tech2mov/
 ├── AGENTS.md                              # Agent Standard Operating Procedure (SOP) and production/QA master guide
 ├── README.md                              # Workspace overview and quick CLI execution guide
 ├── _shared/                               # Shared rendering, kinematics, HUD, and audio core across all projects
 │   ├── engine/
 │   │   ├── pixelShader.js                 # 270x480 Bayer 4x4 dithering + 1px depth outline + pixel bloom
-│   │   ├── hudCanvas.js                   # Built-in 5x7 English bitmap font + Unicode dot fallback + dynamic N-stage bar HUD
+│   │   ├── hudCanvas.js                   # Built-in 5x7 English bitmap font + Unicode dot fallback + classic boxed HUD
+│   │   ├── hudTheme.js                    # Declarative UI presets (classic-boxed, minimal-kinetic, blueprint-plate, thermal-telemetry), slot positioning & ?debugUi=1 grid
 │   │   └── cutawayUtils.js                # +Z open tube, coil spring, mulberry32, SLOW-MO auto-derivative, anchor registry
 │   └── audio/
 │       └── synth_core.py                  # 44.1kHz BPM 90 dark synthwave BGM, mechanical SFX DSP core & limiter
 ├── tools/                                 # Shared workspace pipeline CLI tools
 │   ├── analyze_reference.py               # [Mode A] Reference video analyzer (pixel scale, scene cuts, BPM, transients)
-│   ├── init_project.py                    # [Mode A & B] One-click new project scaffolding generator
-│   ├── verify_project.mjs                 # Generic headless verifier driven by project.json contracts
+│   ├── init_project.py                    # [Mode A & B] One-click new project scaffolding generator (--taxonomy, --ui-preset)
+│   ├── preview_ui_presets.py              # 4-way visual comparison sheet generator across all built-in HUD presets
+│   ├── verify_project.mjs                 # Generic headless verifier driven by project.json & facts.json contracts
 │   └── render_pipeline.py                 # High-speed RGBA batch renderer, clip mode, anomaly detection (black/silent), auto-QA
-├── _templates/                            # Standard templates for new project manifests, storyboards, and history
-│   ├── project.json                       # Declarative video, cycle, and kinematic contract (kinematicContract) template
+├── _templates/                            # Standard templates for new project manifests, research, facts, storyboards, and history
+│   ├── project.json                       # Declarative video, taxonomy, factsFile, cycle, and kinematicContract template
+│   ├── research.md                        # [Gate 1] Primary-source domain & visual anatomy research + misconception traps template
+│   ├── facts.json                         # [Gate 1–2] Machine-checkable physics/fact contract & adversarial review sign-off
 │   ├── project.md                         # Project metadata, cycle specs, color palette, and QA template
-│   ├── storyboard.md                      # Dual-mode planning brief, coordinate contract, sequence timeline, 3D anchor template
+│   ├── storyboard.md                      # Dual-mode brief, coordinate contract, Shot-by-Shot Composition Sheet, 3D anchors
 │   └── history.md                         # Versioned code change, numeric diff, debugging, and QA trace log template
 └── projects/                              # Individual topic project folders (kebab-case)
     ├── pixel-rifle-shorts/                # [Completed] How automatic rifles work (AK-47 3D cutaway)
@@ -39,9 +43,11 @@ pixel-movie/
 
 ```text
 projects/<topic-slug>/
-├── project.json                           # [Single Source of Truth] Resolution, duration, stages, preview times, kinematic stroke contract
+├── project.json                           # [Single Source of Truth] Resolution, taxonomy, factsFile, stages, kinematic contract
+├── research.md                            # [Gate 1] Primary-source physics/anatomy research, proportions, misconception traps
+├── facts.json                             # [Gate 1–2] Machine-verified claims, sources, rotation/aliasing rules, review PASS
 ├── project.md                             # Topic overview, color coding, reproduction commands, final QA results
-├── storyboard.md                          # Scenario brief, coordinate contract, sequence timeline, 3D anchor table
+├── storyboard.md                          # Scenario brief, coordinate contract, Shot-by-Shot Composition Sheet, 3D anchors
 ├── history.md                             # [Required] Versioned code/numeric diffs (Before -> After), root causes, QA audit history
 ├── engine/                                # 3D pixel rendering host (links to _shared/engine/ modules)
 │   ├── package.json                       # three dependency
@@ -105,6 +111,26 @@ When the user provides only a topic without a reference video (e.g., *"Make a 4-
 
 ---
 
+### [SOP 0.5] Pre-Production Research, Visual Anatomy & Adversarial Fact-Check Gate (Mandatory Before Coding!)
+Never rely solely on LLM memory or jump straight from a topic prompt to 3D modeling. Every new project MUST clear three pre-production gates before writing `*Model.js` or `timeline.js`:
+
+1. **Gate 1 — Primary-Source Engineering & Visual Anatomy Research (`research.md` + `facts.json`)**:
+   - **Web / technical reference lookup**: Verify real operating speeds, pressures, temperatures, materials, linkage chains, and fluid/force flow paths from primary engineering sources and record citations in `research.md` and `facts.json`.
+   - **Classify Machine Taxonomy (do NOT force every device into a reciprocating cycle!)**:
+     - `discrete-cycle` (e.g., 4-stroke engine, automatic rifle, watch escapement): sequential `0.00 -> totalMs` stage bar fits 1:1.
+     - `continuous-flow` (e.g., turbocharger, jet engine, centrifugal pump): all stages occur simultaneously at every shaft angle — use a **spatial energy-path tracker** with continuous shaft/wheel motion instead of implying sequential waiting.
+     - `transient-event` (e.g., hydraulic disc brake, clutch, ABS): input trigger -> force transfer -> peak load -> release.
+   - **Visual Anatomy & Proportions**: Document real-world component ratios (e.g., shaft-to-wheel ratio, relative housing sizes), exact Z-layer ordering, cutaway section plane, and unified rotation/flow vectors.
+   - **Misconceptions & Viewer Comment Traps**: List at least **5 real engineering misconceptions** for the topic (e.g., wastegate vs blow-off valve, blade curvature vs spin sign, Nyquist/30fps aliasing at >15 Hz) and document how visuals, HUD copy, and SFX avoid each trap.
+2. **Gate 2 — Independent Adversarial Fact-Check (Mandatory Separate Reviewer)**:
+   - Before writing any 3D or timeline code, invoke an **independent adversarial reviewer** (separate subagent with web search/read access, never the author's confirmation-biased pass) to attack `research.md`, `facts.json`, and `storyboard.md`.
+   - The reviewer must check: (a) source-backed physical numbers, (b) unified rotation direction across coupled parts and fluid spirals, (c) exact bypass/inlet/outlet destinations, (d) HUD terminology & SFX authenticity, and (e) honest high-speed/aliasing disclosure (`>15 Hz` at `30fps`).
+   - Coding is **BLOCKED** until every Critical/High finding is fixed and `facts.json` records `adversarialReview.status: "PASS"`.
+3. **Gate 3 — Shot-by-Shot Visual Composition Sheet (`storyboard.md`)**:
+   - Complete the **Shot Sheet** before modeling: per-shot camera target & frame fill (`%` of 9:16 stage), safe-zone compliance (`top HUD 0–75px`, `stage 75–415px`, `bottom bar 415–480px`), callout quadrant budget (max 2–3 non-overlapping callouts), and a single **No-Text Causal Proof** stating what visually drives what in that shot.
+
+---
+
 ### [SOP A] Lock Coordinate Contract First (`storyboard.md` & `project.json`)
 1. Lock the **Coordinate Contract** before writing `*Model.js` or `timeline.js`:
    - Reference axes, min/max stroke bounds for every moving body (registered in `project.json` `kinematicContract.bounds`), minimum inner housing clearance (`>= 0.3`), rotation pivots and signs, causal event trigger coordinates, and object handoff flags.
@@ -137,15 +163,15 @@ When the user provides only a topic without a reference video (e.g., *"Make a 4-
 2. **9:16 Vertical Camera Rules**:
    - `aspect = 270 / 480 = 0.5625`: full shot `Z ≈ 55–70`, close-up `Z ≈ 18–24`, ultra-close 3D oblique cut `Z ≈ 9–12`.
    - For fast-moving tracking shots, synchronize `camera.pos[0] = clamp(targetX, minX, maxX)` in real time.
-3. **Pixel HUD (`_shared/engine/hudCanvas.js`)**:
-   - Built-in 5×7 bitmap font for English/ASCII characters (zero external font dependencies). Optional offscreen binary-threshold (`alpha >= 92`) dot rendering exists for non-ASCII Unicode characters if explicitly requested.
-   - Pass dynamic bottom timeline bar `tl.stages`, `tl.totalLabel`, and `counter.label` per topic.
+3. **Configurable Pixel HUD (`_shared/engine/hudCanvas.js` + `hudTheme.js`)**:
+   - Built-in 5×7 bitmap font for English/ASCII characters (zero external font dependencies).
+   - Use **`ConfigurableHUD`** (`_shared/engine/hudTheme.js`) + `project.json` `"ui"` block to choose a distinct UI preset per project (`minimal-kinetic`, `classic-boxed`, `blueprint-plate`, `thermal-telemetry`) and override slot positions, safe zones, or colors without duplicating HUD code. See [docs/ui-customization-guide.md](./docs/ui-customization-guide.md) and `tools/preview_ui_presets.py`.
 4. **8-Bit Soundtrack & Synced SFX (`_shared/audio/synth_core.py`)**:
    - Use `render_dark_synthwave_backing()` + topic-specific synced mechanical SFX + `master_limit_and_save_wav()` to output `44100Hz` 16-bit stereo WAV (target RMS `0.15–0.24`, no peak clipping).
 
 ### [SOP D] 4-Stage Automated Verification, High-Speed Batch Render & Anomaly QA
 0. **Stage 0 — Headless Integrity Check (Required, ~1s)**:
-   - Run `node scripts/verify_engine.mjs` -> checks `project.json` stroke `bounds`, per-frame `NaN`, `ms` monotonicity, badge format, 3D anchor cross-checks, and `scripts/assertions.mjs` extreme kinematic assertions.
+   - Run `node scripts/verify_engine.mjs` -> checks `facts.json` (`adversarialReview.status === "PASS"`, cited claims, >=5 verified misconception traps), `project.json` stroke `bounds`, per-frame `NaN`, `ms` monotonicity, badge format, 3D anchor cross-checks, and `scripts/assertions.mjs` (`runCustomAssertions` is strictly required when `assertionsModule` is declared; never silently skipped).
 1. **Stage 1 — Fast Preview, Diagnostic Sheet & Partial Clip Check (Required before full render)**:
    - Run `python scripts/render_video.py --preview` and `--diag <t1,t2,...>` to visually inspect sheets with `t=XX.XXs` header bars (fails immediately on any JS error).
    - To verify motion/audio sync on a short range:

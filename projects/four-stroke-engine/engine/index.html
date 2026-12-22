@@ -2,74 +2,48 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>How 4-Stroke Engines Work — 8-Bit 3D Cutaway Engine</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Motor Atlas — How Four-Stroke Engines Work</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: #000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-    #stage {
-      position: relative;
-      width: 270px;
-      height: 480px;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-    }
-    canvas {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 270px;
-      height: 480px;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-    }
+    * { box-sizing: border-box; margin: 0; }
+    html, body { height: 100%; background: #15282a; }
+    body { display: grid; place-items: center; overflow: hidden; }
+    #stage { position: relative; width: min(100vw, 56.25vh); aspect-ratio: 9 / 16; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
   </style>
 </head>
 <body>
-  <div id="stage">
+  <div id="stage" role="img" aria-label="Animated cutaway of a four-stroke engine">
     <canvas id="glCanvas" width="270" height="480"></canvas>
     <canvas id="hudCanvas" width="270" height="480"></canvas>
   </div>
 
   <script type="module">
     import * as THREE from './node_modules/three/build/three.module.js';
-    import { PixelPostPipeline } from '../../../_shared/engine/pixelShader.js';
     import { PixelHUD } from '../../../_shared/engine/hudCanvas.js';
     import { FourStrokeEngineScene } from './src/fourStrokeEngineModel.js';
     import { evaluateTimeline, TIMELINE_META } from './src/timeline.js';
+    import { GATE, SectionPlate } from './src/sectionPlate.js';
 
-    const W = 270;
-    const H = 480;
+    const W = 270, H = 480;
     const FPS = TIMELINE_META.fps;
     const TOTAL_FRAMES = Math.round(TIMELINE_META.durationSec * FPS);
-
     const glCanvas = document.getElementById('glCanvas');
     const hudCanvas = document.getElementById('hudCanvas');
-
+    // Light the metal at native resolution. No full-screen dither over the cavity
+    // shadows: the web, bright flanges and hatched surfaces carry the illustration.
     const renderer = new THREE.WebGLRenderer({
-      canvas: glCanvas,
-      antialias: false,
-      preserveDrawingBuffer: true,
+      canvas: glCanvas, antialias: false, preserveDrawingBuffer: true,
       powerPreference: 'high-performance',
     });
     renderer.setPixelRatio(1);
     renderer.setSize(W, H, false);
-    renderer.autoClear = false;
-
-    const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 140);
-    const pipeline = new PixelPostPipeline(renderer, W, H, THREE);
+    renderer.setViewport(0, H - GATE.top - GATE.height, W, GATE.height);
+    const camera = new THREE.PerspectiveCamera(40, W / GATE.height, 0.1, 140);
     const subject = new FourStrokeEngineScene();
-    const hud = new PixelHUD(hudCanvas, W, H, {
-      stages: TIMELINE_META.stages,
-      totalLabel: TIMELINE_META.totalLabel,
-    });
+    const plate = new SectionPlate(hudCanvas, new PixelHUD(hudCanvas, W, H, {
+      stages: TIMELINE_META.stages, totalLabel: TIMELINE_META.totalLabel,
+    }));
 
     const compCanvas = document.createElement('canvas');
     compCanvas.width = W;
@@ -78,75 +52,15 @@
     compCtx.imageSmoothingEnabled = false;
 
     function renderAtTime(t) {
-      const { camera: camState, mech, hud: hudState } = evaluateTimeline(t);
-
+      const { camera: camState, mech, hud } = evaluateTimeline(t);
       camera.fov = camState.fov;
-      camera.position.set(camState.pos[0], camState.pos[1], camState.pos[2]);
-      camera.lookAt(camState.look[0], camState.look[1], camState.look[2]);
+      camera.position.set(...camState.pos);
+      camera.lookAt(...camState.look);
       camera.updateMatrixWorld(true);
       camera.updateProjectionMatrix();
-
       subject.applyMechState(mech, t);
-      subject.scene.updateMatrixWorld(true);
-      pipeline.render(subject.scene, camera);
-
-      hud.clear();
-
-      for (const arr of hudState.arrows || []) {
-        if (arr.type === 'line') {
-          const p0 = subject.projectWorld(arr.fromWorld[0], arr.fromWorld[1], arr.fromWorld[2], camera, W, H);
-          const p1 = subject.projectWorld(arr.toWorld[0], arr.toWorld[1], arr.toWorld[2], camera, W, H);
-          hud.drawYellowArrow([p0, p1]);
-        } else if (arr.type === 'arc') {
-          const pts = [];
-          const steps = 12;
-          const [cx, cy, cz] = arr.centerWorld;
-          for (let i = 0; i <= steps; i++) {
-            const a = arr.a0 + ((arr.a1 - arr.a0) * i) / steps;
-            pts.push(subject.projectWorld(cx + Math.cos(a) * arr.radius, cy + Math.sin(a) * arr.radius, cz, camera, W, H));
-          }
-          hud.drawYellowArrow(pts);
-        } else if (arr.type === 'arc3D') {
-          const pts = [];
-          const steps = 14;
-          const [cx, cy, cz] = arr.centerWorld;
-          for (let i = 0; i <= steps; i++) {
-            const a = arr.a0 + ((arr.a1 - arr.a0) * i) / steps;
-            pts.push(subject.projectWorld(cx, cy + Math.cos(a) * arr.radius, cz + Math.sin(a) * arr.radius, camera, W, H));
-          }
-          hud.drawYellowArrow(pts);
-        }
-      }
-
-      for (const c of hudState.callouts || []) {
-        const pt = subject.projectAnchor(c.anchor, camera, W, H);
-        if (pt && pt.z < 1) {
-          hud.drawCallout(c.label, pt.x, pt.y, c.ox, c.oy);
-        }
-      }
-
-      hud.drawSpeedBadge(hudState.speedBadge);
-      if (hudState.introCard && String(hudState.introCard.unitLine1 || '').length >= 8) {
-        // Adjust width/layout so long English units (e.g., 'EXPLOSIONS') fit cleanly inside panel bounds
-        const intro = hudState.introCard;
-        const x = 10;
-        const y = 34;
-        const w = W - 20;
-        const h = intro.showHow ? 62 : 56;
-        hud.drawPanel(x, y, w, h, '#e8f2ff', 'rgba(7, 14, 26, 0.92)');
-        hud.drawText(String(intro.value ?? 50), x + 36, y + 10, '#ffffff', 3, 'center', true, true);
-        hud.drawText(intro.unitLine1, x + 76, y + 11, '#ffffff', 2, 'left', true, false);
-        hud.drawText(intro.unitLine2 || 'A SECOND.', x + 77, y + 29, '#4be0ff', 1, 'left', false, false);
-        if (intro.showHow) {
-          hud.drawText(intro.question || 'HOW?', W / 2, y + 42, '#ff9d2e', 2, 'center', true, true);
-        }
-      } else {
-        hud.drawIntroCard(hudState.introCard);
-      }
-      hud.drawTitleBox(hudState.titleBox);
-      hud.drawTimelineBar(hudState.timeline);
-      hud.drawRoundsCounter(hudState.roundsCounter);
-      hud.drawWatermark(hudState.watermark);
+      renderer.render(subject.scene, camera);
+      plate.draw(hud, subject, camera);
     }
 
     window.ENGINE_META = { width: W, height: H, fps: FPS, totalFrames: TOTAL_FRAMES };
@@ -166,8 +80,7 @@
     } else if (params.get('preview') === '1') {
       const start = performance.now();
       const loop = () => {
-        const t = ((performance.now() - start) / 1000) % TIMELINE_META.durationSec;
-        renderAtTime(t);
+        renderAtTime(((performance.now() - start) / 1000) % TIMELINE_META.durationSec);
         requestAnimationFrame(loop);
       };
       loop();

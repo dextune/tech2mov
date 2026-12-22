@@ -21,6 +21,7 @@ import functools
 import http.server
 import json
 import math
+import os
 import socketserver
 import subprocess
 import sys
@@ -110,10 +111,13 @@ def capture_still_frames(
 
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(
-                headless=True,
-                args=["--use-gl=angle", "--enable-webgl", "--ignore-gpu-blocklist"],
-            )
+            launch_kwargs = {
+                "headless": True,
+                "args": ["--use-gl=angle", "--enable-webgl", "--ignore-gpu-blocklist"],
+            }
+            if os.environ.get("PLAYWRIGHT_EXECUTABLE_PATH"):
+                launch_kwargs["executable_path"] = os.environ["PLAYWRIGHT_EXECUTABLE_PATH"]
+            browser = p.chromium.launch(**launch_kwargs)
             page = browser.new_page(viewport={"width": native_w, "height": native_h})
             attach_error_listeners(page, errors)
 
@@ -250,10 +254,13 @@ def render_video_fast(
     proc = subprocess.Popen(ffmpeg_cmd, stdin=subprocess.PIPE)
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(
-                headless=True,
-                args=["--use-gl=angle", "--enable-webgl", "--ignore-gpu-blocklist"],
-            )
+            launch_kwargs = {
+                "headless": True,
+                "args": ["--use-gl=angle", "--enable-webgl", "--ignore-gpu-blocklist"],
+            }
+            if os.environ.get("PLAYWRIGHT_EXECUTABLE_PATH"):
+                launch_kwargs["executable_path"] = os.environ["PLAYWRIGHT_EXECUTABLE_PATH"]
+            browser = p.chromium.launch(**launch_kwargs)
             page = browser.new_page(viewport={"width": native_w, "height": native_h})
             attach_error_listeners(page, errors)
 

@@ -123,6 +123,16 @@ function createSprocketMesh(radius, teeth, thickness, bodyMat, accentMat) {
   }
   shape.closePath();
 
+  // Pierce the cam wheels so the dark bearing gallery shows through the web.
+  if (teeth === 24) {
+    for (let i = 0; i < 4; i++) {
+      const a = (i + 0.5) * Math.PI / 2;
+      const hole = new THREE.Path();
+      hole.absarc(Math.cos(a) * radius * 0.63, Math.sin(a) * radius * 0.63,
+        radius * 0.19, 0, Math.PI * 2, true);
+      shape.holes.push(hole);
+    }
+  }
   const gearGeo = new THREE.ExtrudeGeometry(shape, {
     depth: thickness,
     bevelEnabled: false,
@@ -190,7 +200,7 @@ function createValveMesh(matHead, matStem) {
 export class FourStrokeEngineScene {
   constructor() {
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x070a10);
+    this.scene.background = new THREE.Color(0x193137);
 
     // 3-point base lighting + dynamic point lights for combustion/spark
     this.scene.add(new THREE.AmbientLight(0x9fb2d4, 1.18));
@@ -236,10 +246,16 @@ export class FourStrokeEngineScene {
   }
 
   _extendPalette() {
-    this.mat.castIron = new THREE.MeshLambertMaterial({ color: 0x3b4454 });
-    this.mat.headAlum = new THREE.MeshLambertMaterial({ color: 0x677488 });
-    this.mat.portIntake = new THREE.MeshLambertMaterial({ color: 0x3b5874 });
-    this.mat.portExhaust = new THREE.MeshLambertMaterial({ color: 0x6e473c });
+    const alloy = color => new THREE.MeshLambertMaterial({ color, flatShading: true });
+    this.mat.castIron = alloy(0x44615f);
+    this.mat.headAlum = alloy(0x9ba9a4);
+    this.mat.gallery = alloy(0x283c42);
+    this.mat.cutFace = alloy(0xc7bc9e);
+    this.mat.hone = alloy(0x546668);
+    this.mat.portIntake = alloy(0x2f8480);
+    this.mat.portExhaust = alloy(0xac654a);
+    this.mat.camSteel = alloy(0x77928d);
+    this.mat.rodWeb = alloy(0x566b76);
     this.mat.ceramic = new THREE.MeshLambertMaterial({ color: 0xf4f8ff, emissive: 0x101822 });
     this.mat.pistonRing = new THREE.MeshLambertMaterial({ color: 0x262e3a });
     this.mat.beltDark = new THREE.MeshLambertMaterial({ color: 0x262d38 });
@@ -255,11 +271,6 @@ export class FourStrokeEngineScene {
   }
 
   _buildEnvironment() {
-    const floorY = -9.8;
-    const grid = new THREE.GridHelper(120, 36, 0x3b4d6b, 0x243147);
-    grid.position.set(0, floorY, 0);
-    this.scene.add(grid);
-
     // Engineering stand base (supports bottom of crankcase)
     const standBase = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.7, 4.4), this.mat.standDark);
     standBase.position.set(0, -9.45, -0.4);
@@ -269,22 +280,6 @@ export class FourStrokeEngineScene {
       const leg = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.4, 2.8), this.mat.standDark);
       leg.position.set(sx, -8.55, -0.4);
       this.root.add(leg);
-    }
-
-    // Floating background pixel dust (deterministic seed)
-    this.dustParticles = [];
-    const rng = mulberry32(20261220);
-    const dustGeo = new THREE.BoxGeometry(0.2, 0.2, 0.2);
-    for (let i = 0; i < 28; i++) {
-      const m = new THREE.Mesh(dustGeo, this.mat.dust);
-      m.userData = {
-        x: (rng() - 0.5) * 32,
-        y: (rng() - 0.5) * 24 + 1.0,
-        z: (rng() - 0.6) * 14 - 4.0,
-        phase: rng() * Math.PI * 2,
-      };
-      this.scene.add(m);
-      this.dustParticles.push(m);
     }
   }
 
@@ -299,13 +294,13 @@ export class FourStrokeEngineScene {
     const sleeveGeo = createCutawayTube(
       THREE,
       ENGINE_SPEC.boreOuterR,
-      ENGINE_SPEC.boreInnerR,
+      ENGINE_SPEC.boreInnerR + 0.08,
       cylHeight,
       -Math.PI * 0.58,
       Math.PI * 1.16
     );
     sleeveGeo.rotateZ(Math.PI / 2);
-    this.cylinderSleeve = new THREE.Mesh(sleeveGeo, this.mat.steelDark);
+    this.cylinderSleeve = new THREE.Mesh(sleeveGeo, this.mat.castIron);
     this.cylinderSleeve.position.set(0, cylBottomY, 0);
     this.root.add(this.cylinderSleeve);
 
@@ -319,9 +314,25 @@ export class FourStrokeEngineScene {
       Math.PI * 1.12
     );
     linerGeo.rotateZ(Math.PI / 2);
-    const liner = new THREE.Mesh(linerGeo, this.mat.steelMid);
+    const liner = new THREE.Mesh(linerGeo, this.mat.hone);
     liner.position.set(0, cylBottomY + 0.03, 0);
     this.root.add(liner);
+
+    // Section hatching lives on the two sawn radial faces, never across the bore.
+    // Stack parallelograms in a single mesh, oriented in each face's local radius/Y plane.
+    const stripes = [];
+    const angle = Math.PI * 0.08;
+    for (const side of [-1, 1]) {
+      const vertex = (r, y) => [side * r * Math.cos(angle), y, r * Math.sin(angle) + 0.012];
+      for (let y = cylBottomY + 0.08; y < 4.8; y += 0.44) {
+        const a = vertex(2.24, y), b = vertex(2.74, y + 0.22);
+        const c = vertex(2.74, y + 0.31), d = vertex(2.24, y + 0.09);
+        stripes.push(...a, ...b, ...c, ...c, ...d, ...a);
+      }
+    }
+    const hatch = new THREE.BufferGeometry();
+    hatch.setAttribute('position', new THREE.Float32BufferAttribute(stripes, 3));
+    this.root.add(new THREE.Mesh(hatch, new THREE.MeshBasicMaterial({ color: 0xc6bfa3, side: THREE.DoubleSide })));
 
     // 6 rows of left/right exterior cooling fins (wraps sides and rear, leaving cylinder front open)
     for (let i = 0; i < 6; i++) {
@@ -367,6 +378,24 @@ export class FourStrokeEngineScene {
     crankcase.position.set(0, ENGINE_SPEC.crankCenterY, 0);
     this.root.add(crankcase);
 
+    // Machined split-case land with recessed hex fasteners, outside the swept crank.
+    const lip = new THREE.Mesh(new THREE.RingGeometry(3.24, 3.65, ccSegs, 1, aStart, aEnd - aStart), this.mat.cutFace);
+    lip.position.set(0, ENGINE_SPEC.crankCenterY, 0.56);
+    this.root.add(lip);
+    const socket = new THREE.CylinderGeometry(0.115, 0.115, 0.06, 6);
+    socket.rotateX(Math.PI / 2);
+    const washer = new THREE.CylinderGeometry(0.20, 0.20, 0.10, 12);
+    washer.rotateX(Math.PI / 2);
+    for (let i = 0; i < 7; i++) {
+      const a = aStart + (aEnd - aStart) * (i + 0.5) / 7;
+      const boss = new THREE.Mesh(washer, this.mat.steelMid);
+      boss.position.set(3.45 * Math.cos(a), ENGINE_SPEC.crankCenterY + 3.45 * Math.sin(a), 0.60);
+      const keyway = new THREE.Mesh(socket, this.mat.gallery);
+      keyway.position.z = 0.055;
+      boss.add(keyway);
+      this.root.add(boss);
+    }
+
     // Closed crankcase rear backplate (Z = -2.45)
     const ccBack = new THREE.Mesh(
       new THREE.CylinderGeometry(ccOuterR, ccOuterR, 0.35, 24),
@@ -377,7 +406,7 @@ export class FourStrokeEngineScene {
     this.root.add(ccBack);
 
     // 3) Cylinder head cutaway (Y = 5.10 .. 9.65, -Z rear wall + left/right outer walls, +Z front fully open)
-    const headBack = new THREE.Mesh(new THREE.BoxGeometry(6.8, 4.55, 0.72), this.mat.headAlum);
+    const headBack = new THREE.Mesh(new THREE.BoxGeometry(6.8, 4.55, 0.72), this.mat.gallery);
     headBack.position.set(0, 7.38, -2.15);
     this.root.add(headBack);
 
@@ -434,15 +463,33 @@ export class FourStrokeEngineScene {
     botWall.rotation.z = side * 0.16;
     g.add(botWall);
 
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(len + 0.5, 1.45, 0.35), innerMat);
+    for (const wall of [topWall, botWall]) {
+      const rim = new THREE.Mesh(new THREE.BoxGeometry(len, 0.09, 0.05), this.mat.cutFace);
+      rim.position.set(0, wall === topWall ? -0.10 : 0.10, 0.94);
+      wall.add(rim);
+    }
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(len + 0.5, 1.45, 0.35), this.mat.gallery);
     backWall.position.set(midX, 6.02, -1.35);
     backWall.rotation.z = side * 0.16;
     g.add(backWall);
 
-    // Outer flange collar
-    const flange = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.15, 2.25), flangeMat);
-    flange.position.set(xOuter, 6.26, -0.55);
-    g.add(flange);
+    // A split flange, not a solid cap across the port. Show the paired gasket
+    // leaves and studs on the cut side, with an uninterrupted throat between.
+    const earGeo = new THREE.BoxGeometry(0.44, 0.51, 2.24);
+    const gasketGeo = new THREE.BoxGeometry(0.10, 0.44, 2.11);
+    const studGeo = new THREE.CylinderGeometry(0.13, 0.13, 0.26, 6);
+    studGeo.rotateZ(Math.PI / 2);
+    for (const y of [5.62, 6.98]) {
+      const ear = new THREE.Mesh(earGeo, flangeMat);
+      ear.position.set(xOuter, y, -0.55);
+      g.add(ear);
+      const gasket = new THREE.Mesh(gasketGeo, this.mat.cutFace);
+      gasket.position.set(xOuter - side * 0.27, y, -0.55);
+      g.add(gasket);
+      const stud = new THREE.Mesh(studGeo, this.mat.steelBright);
+      stud.position.set(xOuter + side * 0.32, y, 0.16);
+      g.add(stud);
+    }
 
     this.root.add(g);
   }
@@ -458,11 +505,11 @@ export class FourStrokeEngineScene {
 
     // Main journal center shaft
     const mainShaft = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.56, 0.56, 4.4, 14),
+      new THREE.CylinderGeometry(0.56, 0.56, 2.5, 16),
       this.mat.steelLight
     );
     mainShaft.rotation.x = Math.PI / 2;
-    mainShaft.position.z = -0.55;
+    mainShaft.position.z = -1.48; // section plane just behind the rod
     this.crankshaftGroup.add(mainShaft);
 
     // Counterweight webs (semicircular -Y counterweight opposite crank pin + upper crank arm)
@@ -480,9 +527,21 @@ export class FourStrokeEngineScene {
     webBack.position.z = -0.68;
     this.crankshaftGroup.add(webBack);
 
-    const webFront = new THREE.Mesh(webGeo, this.mat.steelLight);
-    webFront.position.z = +0.68;
-    this.crankshaftGroup.add(webFront);
+    // Section through the near cheek: the big end must remain visible against
+    // the far cheek, even when the crank pin crosses the crankshaft centerline.
+    const counterFace = new THREE.Mesh(
+      new THREE.RingGeometry(1.2, 2.45, 22, 1, Math.PI * 1.10, Math.PI * 0.80), this.mat.camSteel
+    );
+    counterFace.position.z = -0.45;
+    this.crankshaftGroup.add(counterFace);
+    const turnedEdge = new THREE.Mesh(
+      new THREE.RingGeometry(2.33, 2.44, 22, 1, Math.PI * 1.10, Math.PI * 0.80), this.mat.cutFace
+    );
+    turnedEdge.position.z = -0.44;
+    this.crankshaftGroup.add(turnedEdge);
+    const journalFace = new THREE.Mesh(new THREE.RingGeometry(0.31, 0.53, 16), this.mat.cutFace);
+    journalFace.position.z = -0.22;
+    this.crankshaftGroup.add(journalFace);
 
     // Crank pin (local (0, +R, 0) -> rotates to (R*sin(theta), -5.2 + R*cos(theta)))
     const crankPin = new THREE.Mesh(
@@ -492,6 +551,12 @@ export class FourStrokeEngineScene {
     crankPin.rotation.x = Math.PI / 2;
     crankPin.position.set(0, ENGINE_SPEC.crankRadius, 0);
     this.crankshaftGroup.add(crankPin);
+    const bearing = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.48, 16), this.mat.brass);
+    bearing.position.set(0, ENGINE_SPEC.crankRadius, 0.79);
+    this.crankshaftGroup.add(bearing);
+    const pinEnd = new THREE.Mesh(new THREE.CircleGeometry(0.31, 12), this.mat.rodWeb);
+    pinEnd.position.set(0, ENGINE_SPEC.crankRadius, 0.80);
+    this.crankshaftGroup.add(pinEnd);
 
     // 2) Connecting rod group (origin = big end (px, py, 0), extends L = 6.2 along +Y)
     this.conRodGroup = new THREE.Group();
@@ -514,7 +579,7 @@ export class FourStrokeEngineScene {
     // H-beam connecting rod shaft (Y = 0.5 .. 5.7)
     const rodWeb = new THREE.Mesh(
       new THREE.BoxGeometry(0.56, ENGINE_SPEC.rodLength - 1.0, 0.34),
-      this.mat.steelLight
+      this.mat.rodWeb
     );
     rodWeb.position.set(0, ENGINE_SPEC.rodLength * 0.5, 0);
     this.conRodGroup.add(rodWeb);
@@ -649,7 +714,7 @@ export class FourStrokeEngineScene {
       ENGINE_SPEC.camSprocketR,
       24,
       0.34,
-      this.mat.steelLight,
+      this.mat.camSteel,
       this.mat.cyanLock
     );
     this.intakeSprocket.position.set(ENGINE_SPEC.intakeCamX, ENGINE_SPEC.camY, tz);
@@ -659,7 +724,7 @@ export class FourStrokeEngineScene {
       ENGINE_SPEC.camSprocketR,
       24,
       0.34,
-      this.mat.steelLight,
+      this.mat.camSteel,
       this.mat.cyanLock
     );
     this.exhaustSprocket.position.set(ENGINE_SPEC.exhaustCamX, ENGINE_SPEC.camY, tz);
@@ -726,6 +791,12 @@ export class FourStrokeEngineScene {
     const thread = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.85, 12), this.mat.steelMid);
     thread.position.y = 0.425;
     this.sparkPlugGroup.add(thread);
+    const land = new THREE.CylinderGeometry(0.31, 0.34, 0.07, 12);
+    for (let i = 0; i < 4; i++) {
+      const crest = new THREE.Mesh(land, this.mat.cutFace);
+      crest.position.y = 0.11 + i * 0.19;
+      this.sparkPlugGroup.add(crest);
+    }
 
     // Hex nut (Y = 0.85 .. 1.20 -> world 5.95 .. 6.30)
     const hex = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.35, 6), this.mat.steelBright);
@@ -785,7 +856,7 @@ export class FourStrokeEngineScene {
   _buildVoxelParticles() {
     this.particles = [];
     const rng = mulberry32(420264);
-    const geo = new THREE.BoxGeometry(0.25, 0.25, 0.25);
+    const geo = new THREE.BoxGeometry(0.19, 0.19, 0.19);
 
     for (let i = 0; i < 140; i++) {
       const m = new THREE.Mesh(geo, this.mat.mistBlue);
@@ -811,7 +882,7 @@ export class FourStrokeEngineScene {
   _setupAnchors() {
     this.anchorReg.add('PISTON', this.pistonGroup, 0.0, 0.55, 1.15);
     this.anchorReg.add('CON_ROD', this.conRodGroup, 0.0, ENGINE_SPEC.rodLength * 0.5, 0.45);
-    this.anchorReg.add('CRANKSHAFT', this.root, 0.0, ENGINE_SPEC.crankCenterY, 0.95);
+    this.anchorReg.add('CRANKSHAFT', this.root, 0.0, ENGINE_SPEC.crankCenterY, -0.22);
     this.anchorReg.add('INTAKE_CAM', this.intakeCamGroup, -0.15, 0.2, 0.55);
     this.anchorReg.add('EXHAUST_CAM', this.exhaustCamGroup, 0.15, 0.2, 0.55);
     this.anchorReg.add('INTAKE_VALVE', this.intakeValveGroup, 0.0, 0.25, 0.45);
@@ -822,7 +893,7 @@ export class FourStrokeEngineScene {
     this.anchorReg.add('COMBUSTION', this.root, 0.0, 4.35, 0.45);
     this.anchorReg.add('INTAKE_PORT', this.root, -3.65, 6.05, 0.45);
     this.anchorReg.add('EXHAUST_PORT', this.root, 3.65, 6.05, 0.45);
-    this.anchorReg.add('TIMING_GEAR', this.intakeSprocket, 0.0, 0.35, 0.35);
+    this.anchorReg.add('TIMING_GEAR', this.intakeSprocket, -0.95, 0.65, 0.20);
   }
 
   projectAnchor(name, camera, width, height) {
@@ -915,16 +986,6 @@ export class FourStrokeEngineScene {
 
     // 8. 140 voxel particles (per-stroke physical flow/compression/flame/exhaust)
     this._updateParticles(crankDeg, pistonCrownY, spark, comb, timeSec);
-
-    // 9. Floating background pixel dust
-    for (const d of this.dustParticles) {
-      const b = d.userData;
-      d.position.set(
-        b.x + Math.sin(timeSec * 0.35 + b.phase) * 0.45,
-        b.y + Math.cos(timeSec * 0.28 + b.phase) * 0.35,
-        b.z
-      );
-    }
   }
 
   _updateParticles(crankDeg, pistonCrownY, spark, comb, timeSec) {

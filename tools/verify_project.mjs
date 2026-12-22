@@ -98,6 +98,49 @@ async function main() {
   }
 
   const errors = [];
+
+  // 0) Pre-production facts & adversarial review gate check (when factsFile or facts.json is present)
+  const factsRel = manifest.factsFile || './facts.json';
+  const factsPath = path.resolve(projectDir, factsRel);
+  const factsRequired = Boolean(manifest.factsFile);
+  if (factsRequired && !fsSync.existsSync(factsPath)) {
+    errors.push(`Declared factsFile not found: ${factsRel}`);
+  } else if (fsSync.existsSync(factsPath)) {
+    try {
+      const facts = JSON.parse(await fs.readFile(factsPath, 'utf8'));
+      const validTaxonomies = new Set(['discrete-cycle', 'continuous-flow', 'transient-event']);
+      if (!validTaxonomies.has(facts.taxonomy)) {
+        errors.push(`facts.json: invalid taxonomy "${facts.taxonomy}" (expected discrete-cycle | continuous-flow | transient-event)`);
+      }
+      if (!Array.isArray(facts.claims) || facts.claims.length < 1) {
+        errors.push('facts.json: must list at least 1 sourced engineering claim in claims[]');
+      } else {
+        for (const claim of facts.claims) {
+          if (!claim.source || !String(claim.source).trim()) {
+            errors.push(`facts.json: claim "${claim.id || '?'}" is missing a primary source citation`);
+          }
+        }
+      }
+      const traps = Array.isArray(facts.misconceptionsChecked) ? facts.misconceptionsChecked : [];
+      const verifiedTraps = traps.filter((m) => m && m.verified === true);
+      if (verifiedTraps.length < 5) {
+        errors.push(`facts.json: at least 5 verified misconception traps required (found ${verifiedTraps.length})`);
+      }
+      const rev = facts.adversarialReview || {};
+      if (rev.status !== 'PASS') {
+        errors.push(`facts.json: adversarialReview.status must be "PASS" (got "${rev.status || 'MISSING'}")`);
+      }
+      if (!rev.reviewer || !rev.checkedAt) {
+        errors.push('facts.json: adversarialReview requires non-empty reviewer and checkedAt');
+      }
+      console.log(
+        `[Verify] Facts contract: taxonomy=${facts.taxonomy}, claims=${facts.claims?.length ?? 0}, traps=${verifiedTraps.length}, adversarialReview=${rev.status}`
+      );
+    } catch (err) {
+      errors.push(`facts.json parse error: ${err.message}`);
+    }
+  }
+
   const subject = new ModelClass();
   const anchorNames = new Set(Object.keys(subject.anchors || {}));
   const minAnchors = contract.minAnchors ?? 1;
@@ -156,12 +199,18 @@ async function main() {
 
   console.log(`[Verify] Scanned all ${totalFrames + 1} frames — referenced callout anchors: ${seenCalloutAnchors.size}`);
 
-  // Run project-specific extreme kinematic assertions (if present)
+  // Run project-specific extreme kinematic assertions (MUST fail loudly if declared but missing/misnamed)
   if (contract.assertionsModule) {
     const assertPath = path.resolve(projectDir, contract.assertionsModule);
-    if (fsSync.existsSync(assertPath)) {
+    if (!fsSync.existsSync(assertPath)) {
+      errors.push(`Declared assertionsModule not found: ${contract.assertionsModule}`);
+    } else {
       const assertMod = await importEsmAgnostic(assertPath);
-      if (typeof assertMod.runCustomAssertions === 'function') {
+      if (typeof assertMod.runCustomAssertions !== 'function') {
+        errors.push(
+          `Declared assertionsModule (${contract.assertionsModule}) does not export runCustomAssertions()`
+        );
+      } else {
         const checkState = (label, t, fn) => {
           try {
             const { mech, hud, camera } = evaluateTimeline(t);

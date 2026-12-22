@@ -12,6 +12,7 @@
 | `v0.1` | `2026-12-20 23:56` | Built initial 3D DOHC 4-stroke cutaway model, timeline, and soundtrack; ran 1st headless/preview verification | Identified 3 defects in 1st visual review |
 | `v0.2` | `2026-12-21 00:01` | Removed cam callout-to-title contact, resolved 2:1 timing gear CW arrow occlusion, boosted spark arc contrast, and added `SPARK_GAP` anchor | Preview & Diag Pass (0 defects) |
 | `v1.0` | `2026-12-21 00:02` | Completed final `1080×1920 30fps` fast batch render and passed full 40-frame Audio/Visual QA | **Final Pass** |
+| `v1.1` | `2026-12-22` | Motor Atlas section plates, re-cut camera coverage and machined cut faces | Source verified; sampled browser smoke only, no new video export |
 
 ---
 
@@ -90,3 +91,17 @@
   ```
 - **Remaining Issues / Future Improvements**:
   - Currently 0 defects (`Final Pass`). Future extensions could add a Korean HUD (`--lang ko`) variant or an inline-4 firing order (1-3-4-2) follow-up episode.
+
+---
+
+### `v1.1` — `2026-12-22 (KST)` — Motor Atlas section plates (source revision)
+- **Design**: Replaced the overlay stack with a full-engine opening between two fixed type bands. During the breakdown, one anchored leader identifies the part in focus; four sectional piston/port pictograms and a machine-time rule locate the current stroke. Cut to the electrode gap, piston, crank drive and exhaust on the existing events instead of panning across unrelated parts.
+- **Illustration**: Split the port flanges around open throats; added exposed gasket leaves, plug thread lands, pierced cam wheels and bore section hatching. Sectioned the near crank cheek to reveal the rod end and journal against a turned counterweight. The new detailing is fixed to the block or its existing parent assembly.
+- **Source files**: `engine/index.html`, `engine/src/sectionPlate.js` (new), `engine/src/timeline.js`, `engine/src/fourStrokeEngineModel.js`. No external art, dependencies, audio or export changes.
+- **Numeric check**: `node /tmp/four-stroke-verify.mjs` (temporary project-scoped harness) compared 1,201 samples including the endpoint against the pre-edit timeline. Mechanical state, cycle timing/progress, speed readout and counter matched. All 14 anchors projected finite coordinates; every active detail leader targeted a point inside the camera gate. The project's seven extreme-state checks and full clearance scan passed (minimum valve gap `+0.923`).
+- **Browser smoke**: Local Chromium/SwiftShader called the native `renderFrameDataUrl` API at 0 s and the 12 project preview times, without page or console errors. Revisiting frames 0 and 564 after other shots gave identical PNG bytes. Checked representative native frames and confirmed the portrait stage fits a `390×844` CSS viewport. No production render, contact sheet, ffprobe or audio QA performed for this revision; the existing MP4 is unchanged.
+
+#### Final export evidence — 2026-12-22 10:29 KST
+- Rendered the exact reviewed source from commit `1178c1e` with the project-local render entry point. All 1,200 frames rendered in 43.6 s (27.5 fps). The 7,178,612-byte MP4 is 1080×1920, 30 fps, H.264/yuv420p, 40.000 s, with 44.1 kHz stereo AAC. The 270×480 native visual is pixel-scaled for delivery.
+- The independent delivery check verified stream properties, duration, and packet counts. A full FFmpeg decode reported no black run of at least 0.15 s or silence of at least 0.6 s under the tested thresholds. Encoded audio mean/peak: –15.5/–2.5 dB; regenerated source WAV RMS: 0.167. Checksums matched across all four rendering-source files before and after capture.
+- The eight-second, intentionally silent side-by-side edit samples intake, compression, power and exhaust at matching timestamps. Its eight displayed frame pairs were visually reviewed; the separate full-resolution poster comes from 20.75 s. The existing baseline export was preserved.

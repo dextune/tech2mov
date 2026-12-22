@@ -25,31 +25,47 @@ export const TIMELINE_META = {
  * Camera keyframes calibrated for 9:16 portrait screen (aspect=0.5625)
  * [time, camX, camY, camZ, lookX, lookY, lookZ, fov]
  */
-const CAM_KEYS = [
+// Separate plates cut on the teaching beats; interpolate only within a plate.
+const OPENING = [
   // Act 1 opening hook: three-quarter full shot -> oblique 3D close-up zoom into intake valve
-  [0.00, -11.5, 4.2, 34.5, 0.0, 0.5, 0.0, 40],
-  [1.90, -10.5, 4.6, 32.0, -0.2, 1.2, 0.0, 40],
-  [3.00, -8.2, 7.6, 16.4, -1.35, 5.5, 0.0, 38],
+  [0.00, -13.2, 3.2, 28.0, 0.0, 0.2, 0.0, 40],
+  [2.60, -11.2, 3.8, 28.4, 0.0, 0.2, 0.0, 40],
+];
+const INTAKE = [
+  [3.00, -6.7, 7.0, 14.0, -1.15, 5.5, 0.0, 38],
 
   // Act 2 INTAKE (3.00-10.50s): oblique 3D shot of DOHC intake cam/valve/spring -> track piston descent
   [6.40, -7.4, 7.2, 16.0, -1.25, 5.2, 0.0, 38],
   [10.20, -4.6, 3.8, 20.5, -0.4, 3.0, 0.0, 39],
 
+];
+const COMPRESS = [
   // Act 2 COMPRESS (10.50-17.50s): side cutaway — both valves sealed + piston rises to compress
   [11.20, 0.5, 2.2, 22.0, 0.0, 2.3, 0.0, 40],
   [16.80, 0.8, 3.8, 17.8, 0.0, 3.9, 0.0, 39],
 
+];
+const IGNITION = [
   // Act 2 POWER (17.50-27.00s): extreme oblique 3D close-up of spark plug arc -> power descent -> crankshaft rotation
-  [17.80, 3.8, 5.6, 11.4, 0.0, 5.15, 0.0, 38],
-  [20.40, 3.4, 5.3, 12.2, 0.0, 4.95, 0.0, 38],
+  [17.50, 2.1, 5.8, 8.9, 0.0, 5.1, 0.0, 37],
+  [20.60, 2.2, 5.7, 9.2, 0.0, 5.0, 0.0, 37],
+];
+const EXPANSION = [
+  [20.60, 2.4, 4.8, 15.8, 0.0, 3.45, 0.0, 38],
   [22.40, 1.8, 1.6, 22.0, 0.0, 1.2, 0.0, 40],
-  [24.20, 2.4, -3.0, 21.5, 0.0, -3.2, 0.0, 40],
-  [26.80, 2.2, -3.1, 21.8, 0.0, -3.2, 0.0, 40],
+];
+const DRIVE = [
+  [23.50, 3.1, -1.6, 17.9, 0.0, -3.65, 0.0, 40],
+  [26.80, 2.5, -1.9, 17.3, 0.0, -3.7, 0.0, 40],
+];
+const EXHAUST = [
 
   // Act 2 EXHAUST (27.00-34.80s): oblique exhaust cam/valve/port -> zoom out to full 2:1 timing gears
   [27.80, 7.6, 6.2, 16.8, 1.35, 5.0, 0.0, 39],
   [31.20, 7.0, 5.8, 17.5, 1.15, 4.8, 0.0, 39],
-  [32.60, -7.8, 2.8, 32.0, 0.0, 2.0, 0.0, 40],
+];
+const OVERVIEW = [
+  [31.80, -7.8, 2.8, 30.2, 0.0, 0.4, 0.0, 40],
   [34.80, -5.8, 1.4, 31.0, 0.0, 0.8, 0.0, 40],
 
   // Act 3 REAL SPEED (34.80-37.80s) & finale zoom-out (37.80-40.00s)
@@ -186,7 +202,9 @@ function buildMechFromCrank(crankDegUnwrapped, isRealSpeed = false) {
  * Evaluate full scene state at time t (seconds) (pure function)
  */
 export function evaluateTimeline(t) {
-  const camera = evalCameraKeys(CAM_KEYS, t);
+  const keys = t < 3 ? OPENING : t < 10.5 ? INTAKE : t < 17.5 ? COMPRESS : t < 20.6 ? IGNITION
+    : t < 23.5 ? EXPANSION : t < 27 ? DRIVE : t < 31.8 ? EXHAUST : OVERVIEW;
+  const camera = evalCameraKeys(keys, t);
   const stages = TIMELINE_META.stages;
 
   const hud = {
@@ -268,20 +286,17 @@ export function evaluateTimeline(t) {
     // --- 2-1. INTAKE (3.00 – 10.50s) ---
     if (t < 10.5) {
       hud.titleBox = {
-        line1: '1. INTAKE: CAM OPENS',
-        line2: 'AIR-FUEL DRAWS IN',
+        line1: 'INTAKE',
+        line2: 'The piston draws in air and fuel.',
         progress: seg(t, 3.05, 3.95),
       };
 
-      hud.callouts.push({ anchor: 'INTAKE_CAM', label: 'INTAKE CAM', ox: 16, oy: 10 });
-      if (t < 7.2) {
-        hud.callouts.push({ anchor: 'VALVE_SPRING', label: 'VALVE SPRING', ox: 20, oy: 12 });
-        hud.callouts.push({ anchor: 'INTAKE_VALVE', label: 'INTAKE VALVE', ox: 20, oy: 36 });
-        hud.callouts.push({ anchor: 'INTAKE_PORT', label: 'INTAKE PORT', ox: -26, oy: 28 });
-      } else {
-        hud.callouts.push({ anchor: 'INTAKE_VALVE', label: 'INTAKE VALVE', ox: 20, oy: 4 });
-        hud.callouts.push({ anchor: 'PISTON', label: 'PISTON', ox: 18, oy: 22 });
-      }
+      // Only one leader per detail plate; it follows the cam-to-piston sequence.
+      hud.callouts.push(t < 4.2 ? { anchor: 'INTAKE_CAM', label: 'INTAKE CAM', ox: -1, oy: 15 }
+        : t < 5.8 ? { anchor: 'INTAKE_PORT', label: 'INTAKE PORT', ox: -1, oy: 30 }
+        : t < 7.2 ? { anchor: 'VALVE_SPRING', label: 'SPRING', ox: 1, oy: -18 }
+        : t < 8.8 ? { anchor: 'INTAKE_VALVE', label: 'INLET VALVE', ox: -1, oy: 28 }
+        : { anchor: 'PISTON', label: 'PISTON', ox: 1, oy: -16 });
 
       // Intake flow arrow (left port -> down into chamber)
       if (t >= 3.8 && t <= 9.8) {
@@ -304,14 +319,14 @@ export function evaluateTimeline(t) {
     // --- 2-2. COMPRESS (10.50 – 17.50s) ---
     if (t < 17.5) {
       hud.titleBox = {
-        line1: '2. COMPRESS: BOTH VALVES',
-        line2: 'SEAL AND SQUEEZE MIX',
+        line1: 'COMPRESSION',
+        line2: 'The rising piston squeezes the mixture.',
         progress: seg(t, 10.55, 11.45),
       };
 
-      hud.callouts.push({ anchor: 'INTAKE_VALVE', label: 'VALVES SEALED', ox: -48, oy: -28 });
-      hud.callouts.push({ anchor: 'COMBUSTION', label: 'CHAMBER', ox: 22, oy: -14 });
-      hud.callouts.push({ anchor: 'PISTON', label: 'PISTON', ox: 24, oy: 16 });
+      hud.callouts.push(t < 12.5 ? { anchor: 'PISTON', label: 'PISTON', ox: 1, oy: 22 }
+        : t < 15 ? { anchor: 'INTAKE_VALVE', label: 'VALVE SEAT', ox: -1, oy: -28 }
+        : { anchor: 'COMBUSTION', label: 'CHAMBER', ox: 1, oy: -14 });
 
       // Yellow upward compression arrow for rising piston
       if (t >= 11.2 && t <= 16.9) {
@@ -330,21 +345,20 @@ export function evaluateTimeline(t) {
       if (t < 20.6) {
         // Extreme close-up of spark plug electric arc
         hud.titleBox = {
-          line1: '3. POWER: SPARK PLUG',
-          line2: 'IGNITES THE MIXTURE',
+          line1: 'IGNITION',
+          line2: 'A spark starts the flame at the plug tip.',
           progress: seg(t, 17.55, 18.45),
         };
-        hud.callouts.push({ anchor: 'SPARK_PLUG', label: 'SPARK PLUG', ox: 18, oy: -10 });
-        hud.callouts.push({ anchor: 'SPARK_GAP', label: 'ELECTRIC ARC', ox: -86, oy: 20 });
+        hud.callouts.push(t < 18.3 ? { anchor: 'SPARK_PLUG', label: 'SPARK PLUG', ox: 1, oy: -10 }
+          : { anchor: 'SPARK_GAP', label: 'SPARK GAP', ox: -1, oy: 20 });
       } else if (t < 23.5) {
         // Combustion pressure drives piston downward
         hud.titleBox = {
-          line1: 'BLAST SHOVES PISTON',
-          line2: 'DOWN WITH HUGE FORCE',
+          line1: 'EXPANSION',
+          line2: 'Burning gas pushes the piston down.',
           progress: seg(t, 20.65, 21.45),
         };
-        hud.callouts.push({ anchor: 'COMBUSTION', label: 'COMBUSTION', ox: 20, oy: -24 });
-        hud.callouts.push({ anchor: 'PISTON', label: 'PISTON', ox: -48, oy: 12 });
+        hud.callouts.push({ anchor: 'PISTON', label: 'PISTON', ox: -1, oy: 16 });
         hud.arrows.push({
           type: 'line',
           fromWorld: [0.0, mech.pistonCrownY + 1.5, 1.55],
@@ -353,12 +367,12 @@ export function evaluateTimeline(t) {
       } else {
         // Connecting rod spins crankshaft clockwise (-theta)
         hud.titleBox = {
-          line1: 'ROD SPINS CRANKSHAFT',
-          line2: 'INTO ROTATIONAL POWER',
+          line1: 'CRANK DRIVE',
+          line2: 'The rod turns the crankshaft.',
           progress: seg(t, 23.55, 24.35),
         };
-        hud.callouts.push({ anchor: 'CON_ROD', label: 'CON ROD', ox: 24, oy: -22 });
-        hud.callouts.push({ anchor: 'CRANKSHAFT', label: 'CRANKSHAFT', ox: -54, oy: 24 });
+        hud.callouts.push(t < 25.6 ? { anchor: 'CON_ROD', label: 'CON ROD', ox: 1, oy: -22 }
+          : { anchor: 'CRANKSHAFT', label: 'CRANKSHAFT', ox: -1, oy: 24 });
         // Clockwise (CW) rotation arrow in right-handed coordinates: a0 > a1 (decreasing angle = CW)
         hud.arrows.push({
           type: 'arc',
@@ -374,13 +388,13 @@ export function evaluateTimeline(t) {
     // --- 2-4. EXHAUST (27.00 – 34.80s) ---
     if (t < 31.8) {
       hud.titleBox = {
-        line1: '4. EXHAUST: CAM OPENS',
-        line2: 'HOT GAS SHOOTS OUT',
+        line1: 'EXHAUST',
+        line2: 'The piston pushes spent gas out.',
         progress: seg(t, 27.05, 27.95),
       };
-      hud.callouts.push({ anchor: 'EXHAUST_CAM', label: 'EXHAUST CAM', ox: -78, oy: 14 });
-      hud.callouts.push({ anchor: 'EXHAUST_VALVE', label: 'EXHAUST VALVE', ox: -84, oy: 22 });
-      hud.callouts.push({ anchor: 'EXHAUST_PORT', label: 'EXHAUST PORT', ox: -24, oy: 34 });
+      hud.callouts.push(t < 28.4 ? { anchor: 'EXHAUST_CAM', label: 'OUTLET CAM', ox: 1, oy: 16 }
+        : t < 30.1 ? { anchor: 'EXHAUST_VALVE', label: 'OUTLET VALVE', ox: -1, oy: 22 }
+        : { anchor: 'EXHAUST_PORT', label: 'OUTLET PORT', ox: 1, oy: 32 });
 
       // Right exhaust port outflow arrow
       hud.arrows.push({
@@ -391,12 +405,11 @@ export function evaluateTimeline(t) {
     } else {
       // Full shot of 2:1 cam-to-crank timing gear synchronization
       hud.titleBox = {
-        line1: '2:1 TIMING GEARS',
-        line2: 'SYNC CAMS TO CRANK',
+        line1: 'CAM TIMING',
+        line2: 'Two crank turns for each cam turn.',
         progress: seg(t, 31.85, 32.65),
       };
-      hud.callouts.push({ anchor: 'TIMING_GEAR', label: '2:1 CAM GEAR', ox: 20, oy: 16 });
-      hud.callouts.push({ anchor: 'CRANKSHAFT', label: 'CRANK GEAR', ox: 20, oy: 12 });
+      hud.callouts.push({ anchor: 'TIMING_GEAR', label: 'CAM GEAR', ox: 1, oy: 18 });
       // Clockwise (CW) rotation arrow on left side of cam gear (a0 > a1, completely clears top title box)
       hud.arrows.push({
         type: 'arc',
@@ -444,8 +457,8 @@ export function evaluateTimeline(t) {
     empty: false,
   };
   hud.titleBox = {
-    line1: '4-STROKE CYCLE',
-    line2: '50 EXPLOSIONS A SECOND',
+    line1: 'FOUR STROKES',
+    line2: 'Two crank turns. One power stroke.',
     progress: seg(t, 37.9, 38.75),
   };
 

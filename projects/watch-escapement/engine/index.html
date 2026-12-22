@@ -43,7 +43,8 @@
     import { PixelPostPipeline } from '../../../_shared/engine/pixelShader.js';
     import { PixelHUD } from '../../../_shared/engine/hudCanvas.js';
     import { WatchEscapementScene } from './src/watchEscapementModel.js';
-    import { evaluateTimeline, TIMELINE_META } from './src/timeline.js';
+    import { evaluateTimeline, sampleBreakdownBeat, TIMELINE_META } from './src/timeline.js';
+    import { BeatChart } from './src/beatChart.js';
 
     const W = 270;
     const H = 480;
@@ -70,6 +71,8 @@
       stages: TIMELINE_META.stages,
       totalLabel: TIMELINE_META.totalLabel,
     });
+
+    const beatChart = new BeatChart(hudCanvas, sampleBreakdownBeat);
 
     const compCanvas = document.createElement('canvas');
     compCanvas.width = W;
@@ -118,17 +121,21 @@
         }
       }
 
+      // Let a part enter the portrait action area before attaching its leader.
+      const labelTop = hudState.introCard ? 100 : hudState.titleBox ? 82 : 24;
+      const labelBottom = hudState.timeline.visible ? beatChart.top - 8 : H - 40;
       for (const c of hudState.callouts || []) {
         const pt = subject.projectAnchor(c.anchor, camera, W, H);
-        if (pt && pt.z < 1) {
-          hud.drawCallout(c.label, pt.x, pt.y, c.ox, c.oy);
-        }
+        if (!pt || pt.z < -1 || pt.z > 1 || pt.x < 4 || pt.x > W - 4 ||
+            pt.y < labelTop || pt.y > labelBottom) continue;
+        const labelY = Math.max(labelTop, Math.min(labelBottom, pt.y + c.oy));
+        hud.drawCallout(c.label, pt.x, pt.y, c.ox, labelY - pt.y);
       }
 
       hud.drawSpeedBadge(hudState.speedBadge);
       hud.drawIntroCard(hudState.introCard);
       hud.drawTitleBox(hudState.titleBox);
-      hud.drawTimelineBar(hudState.timeline);
+      beatChart.draw(hudState.timeline, mech);
       hud.drawRoundsCounter(hudState.roundsCounter);
       hud.drawWatermark(hudState.watermark);
     }

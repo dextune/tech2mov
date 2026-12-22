@@ -2,10 +2,18 @@
   "slug": "<topic-slug>",
   "title": "<Project Title>",
   "mode": "topic",
+  "taxonomy": "discrete-cycle",
   "created": "YYYY-MM-DD",
   "episode": "ep01-<topic-slug>",
   "exportFile": "<topic-slug>.mp4",
   "hudLanguage": "en",
+  "factsFile": "./facts.json",
+  "ui": {
+    "preset": "minimal-kinetic",
+    "palette": {},
+    "safeZone": {},
+    "slots": {}
+  },
   "video": {
     "nativeWidth": 270,
     "nativeHeight": 480,

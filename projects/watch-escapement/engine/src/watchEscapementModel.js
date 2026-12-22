@@ -274,6 +274,7 @@ export class WatchEscapementScene {
       color: 0xff5a66,
       emissive: 0x8e1422,
     });
+    this.mat.rubyFacet = new THREE.MeshLambertMaterial({ color: 0xff9d95, emissive: 0x361418 });
     this.mat.plateDark = new THREE.MeshLambertMaterial({ color: 0x2c3442 });
     this.mat.plateStripe = new THREE.MeshLambertMaterial({ color: 0x3b4659 });
     this.mat.bezelSteel = new THREE.MeshLambertMaterial({ color: 0x8e9bb0 });
@@ -601,6 +602,17 @@ export class WatchEscapementScene {
       geo.translate(0, 0, -0.18);
       const mesh = new THREE.Mesh(geo, this.mat.rubyJewel);
       g.add(mesh);
+      // Polished crown facet, within the existing stone outline. The pale edge
+      // makes the angled contact face readable without a second impulse arrow.
+      const cut = new THREE.Shape();
+      cut.moveTo(-0.22, 0.17);
+      cut.lineTo(0.44, 0.17);
+      cut.lineTo(0.32, -0.17);
+      cut.lineTo(0.25, 0.075);
+      cut.closePath();
+      const facet = new THREE.Mesh(new THREE.ShapeGeometry(cut), this.mat.rubyFacet);
+      facet.position.z = 0.185;
+      g.add(facet);
       return { group: g, mesh };
     };
 
@@ -688,6 +700,18 @@ export class WatchEscapementScene {
     });
     rimGeo.translate(0, 0, -0.17);
     this.balanceWheelGroup.add(new THREE.Mesh(rimGeo, this.mat.steelWhite));
+
+    // Single blued-steel witness with an enamel inset. Unlike twelve identical
+    // screws this gives the eye one point to follow through the swing apex.
+    const witness = new THREE.Group();
+    witness.rotation.z = 0.3; // aligned to one spoke
+    this.balanceWheelGroup.add(witness);
+    const cartouche = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.64, 0.022), this.mat.steelDark);
+    cartouche.position.set(2.91, 0, 0.18);
+    witness.add(cartouche);
+    const enamel = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.42, 0.015), this.mat.cyanLock);
+    enamel.position.set(2.91, 0, 0.20);
+    witness.add(enamel);
 
     // 3-spoke arms
     for (let i = 0; i < 3; i++) {
@@ -869,7 +893,7 @@ export class WatchEscapementScene {
     this.anchorReg.add('ESCAPE_WHEEL', this.root, -5.6, -1.0, 0.25);
     this.anchorReg.add('ENTRY_JEWEL', this.entryJewelGroup, 0.0, 0.0, 0.24);
     this.anchorReg.add('EXIT_JEWEL', this.exitJewelGroup, 0.0, 0.0, 0.24);
-    this.anchorReg.add('PALLET_FORK', this.palletForkGroup, 0.95, 0.95, 0.25);
+    this.anchorReg.add('PALLET_FORK', this.palletForkGroup, 0.0, 0.0, 0.39);
     this.anchorReg.add('BANKING_PIN', this.rightBankingPin, 0.0, 0.0, 0.45);
     this.anchorReg.add('IMPULSE_PIN', this.impulsePinMesh, 0.0, 0.0, 0.35);
     this.anchorReg.add('BALANCE_WHEEL', this.balanceStaticAnchorGroup, 0.0, 3.05, 0.25);

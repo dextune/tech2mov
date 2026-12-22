@@ -1,0 +1,38 @@
+{
+  "slug": "<topic-slug>",
+  "taxonomy": "discrete-cycle",
+  "variant": "<Exact mechanism variant>",
+  "claims": [
+    {
+      "id": "C1",
+      "statement": "<Verifiable engineering claim shown in HUD or visuals>",
+      "value": 0,
+      "unit": "MS",
+      "source": "<Primary source URL or technical reference>"
+    }
+  ],
+  "rotationPolicy": {
+    "axis": "+X",
+    "coupledBodies": ["mainShaft"],
+    "signRule": "Right-hand rule; all coupled bodies share identical angular velocity sign"
+  },
+  "realSpeedHonesty": {
+    "physicalFrequencyHz": 10.0,
+    "videoFps": 30,
+    "isAliased": false,
+    "visualStrategy": "1:1 exact physical timing"
+  },
+  "misconceptionsChecked": [
+    { "id": "M1", "trap": "<Trap 1>", "mitigation": "<Fix 1>", "verified": false },
+    { "id": "M2", "trap": "<Trap 2>", "mitigation": "<Fix 2>", "verified": false },
+    { "id": "M3", "trap": "<Trap 3>", "mitigation": "<Fix 3>", "verified": false },
+    { "id": "M4", "trap": "<Trap 4>", "mitigation": "<Fix 4>", "verified": false },
+    { "id": "M5", "trap": "<Trap 5>", "mitigation": "<Fix 5>", "verified": false }
+  ],
+  "adversarialReview": {
+    "status": "PENDING",
+    "reviewer": "",
+    "checkedAt": "",
+    "notes": ""
+  }
+}

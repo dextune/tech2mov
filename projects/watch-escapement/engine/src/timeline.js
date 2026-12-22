@@ -26,12 +26,12 @@ const SECONDS_BEAT_RAD = (0.75 * Math.PI) / 180.0; // Standard 6°/sec = 0.75° 
 
 /**
  * Camera keyframes compensated for 9:16 vertical aspect (0.5625)
- * - Full shot: Z ≈ 55, close-up: Z ≈ 19~21, 3D oblique extreme close-up (IMPULSE): Z ≈ 11.2
+ * - Give the bezel breathing room in the wide; stage the ruby between wheel and fork in the macro.
  */
 const CAM_KEYS = [
   // 0.00~3.00s: Opening full-movement three-quarter view -> zoom into escapement close-up
-  [0.0, -9.5, -3.2, 55.0, 0.0, -0.5, 0.0, 40],
-  [1.1, -8.5, -2.5, 53.5, 0.0, -0.5, 0.0, 40],
+  [0.0, -11.0, -4.5, 58.0, 0.0, 0.25, 0.0, 40],
+  [1.1, -10.0, -3.8, 57.0, 0.0, 0.25, 0.0, 40],
   [3.0, 1.2, 1.4, 20.5, 1.0, 1.2, 0.0, 39],
 
   // 3.00~9.50s: UNLOCK — cyan impulse pin + pallet fork + entry ruby jewel close-up
@@ -39,14 +39,14 @@ const CAM_KEYS = [
   [9.2, -0.6, 1.2, 18.2, -0.2, 1.0, 0.0, 38],
 
   // 9.50~17.50s: IMPULSE — brass tooth <-> red entry ruby plane 3D oblique extreme close-up
-  [10.8, -4.3, 2.8, 11.4, -1.5, 1.1, 0.0, 38],
-  [14.2, -3.9, 2.5, 11.0, -1.5, 1.05, 0.0, 38],
-  [17.2, -3.2, 2.1, 12.0, -1.3, 0.8, 0.0, 38],
+  [10.8, -7.1, 4.5, 13.4, -1.65, 0.75, 0.10, 38],
+  [14.2, -6.7, 4.0, 12.8, -1.65, 0.85, 0.10, 38],
+  [17.2, -5.2, 3.0, 13.6, -1.50, 0.65, 0.10, 38],
 
   // 17.50~25.00s: DROP — exit ruby jewel catch & banking pin stop close-up
-  [18.6, 1.6, -1.7, 19.6, -0.7, -0.5, 0.0, 39],
-  [21.6, 1.4, -1.8, 18.8, -0.7, -0.6, 0.0, 39],
-  [24.6, 1.8, -1.2, 20.0, -0.4, -0.3, 0.0, 39],
+  [18.6, 1.4, -2.2, 20.6, -0.82, -0.9, 0.0, 39],
+  [21.6, 1.2, -2.7, 20.2, -0.80, -1.0, 0.0, 39],
+  [24.6, 1.8, -1.6, 21.0, -0.55, -0.6, 0.0, 39],
 
   // 25.00~34.80s: SWING — balance wheel & live breathing blue hairspring oblique close-up
   [26.2, 6.0, 1.8, 20.8, 3.3, 3.3, 0.35, 39],
@@ -54,12 +54,12 @@ const CAM_KEYS = [
   [34.2, 4.2, 1.5, 22.0, 2.8, 2.8, 0.25, 39],
 
   // 34.80~37.80s: ▶ REAL SPEED — 28,800 vph full 8Hz continuous motion + seconds hand sweep
-  [35.4, -1.8, -0.6, 44.5, -0.2, -0.4, 0.0, 40],
-  [37.7, -1.8, -0.6, 44.5, -0.2, -0.4, 0.0, 40],
+  [35.4, -5.8, -1.6, 54.8, -0.15, -0.35, 0.0, 40],
+  [37.7, -5.8, -1.6, 54.8, -0.15, -0.35, 0.0, 40],
 
   // 37.80~40.00s: Finale three-quarter view zoom-out
-  [39.2, -9.5, -3.2, 55.0, 0.0, -0.5, 0.0, 40],
-  [40.0, -9.5, -3.2, 55.0, 0.0, -0.5, 0.0, 40],
+  [39.2, -11.0, -4.5, 58.0, 0.0, 0.25, 0.0, 40],
+  [40.0, -11.0, -4.5, 58.0, 0.0, 0.25, 0.0, 40],
 ];
 
 /**
@@ -169,6 +169,11 @@ function evalBeatKinematics(beatIndex, msInBeat) {
   };
 }
 
+// One source for both the slow-motion model pose and the beat chart's reference curves.
+export function sampleBreakdownBeat(ms) {
+  return evalBeatKinematics(14, ms);
+}
+
 /**
  * Opening (0.00~3.00s): 8Hz -> smooth deceleration -> C1-continuous mapping to even beat 14 start (ms=0)
  */
@@ -236,8 +241,7 @@ export function evaluateTimeline(t) {
 
     if (t < 2.2) {
       hud.callouts.push({ anchor: 'MAINSPRING', label: 'MAINSPRING', ox: -16, oy: 20 });
-      hud.callouts.push({ anchor: 'BALANCE_WHEEL', label: 'BALANCE WHEEL', ox: -52, oy: -22 });
-      hud.callouts.push({ anchor: 'SECONDS_HAND', label: '8HZ SWEEP', ox: -42, oy: -18 });
+      hud.callouts.push({ anchor: 'SECONDS_HAND', label: 'SECONDS TIP', ox: -42, oy: -18 });
     }
     return { camera, mech, hud };
   }
@@ -247,7 +251,7 @@ export function evaluateTimeline(t) {
   // =========================================================================
   if (t < 34.8) {
     const ms = evalSlowMoMs(t);
-    const mech = evalBeatKinematics(14, ms);
+    const mech = sampleBreakdownBeat(ms);
 
     let stageIndex = 0;
     let stageProgress = 0;
@@ -279,7 +283,6 @@ export function evaluateTimeline(t) {
         progress: seg(t, 3.05, 3.85),
       };
       hud.callouts.push({ anchor: 'IMPULSE_PIN', label: 'IMPULSE PIN', ox: 14, oy: -24 });
-      hud.callouts.push({ anchor: 'PALLET_FORK', label: 'PALLET FORK', ox: 18, oy: 18 });
       hud.callouts.push({ anchor: 'ENTRY_JEWEL', label: 'ENTRY RUBY', ox: -62, oy: -24 });
 
       // Balance impulse pin CCW rotation arrow (+theta -> a0 < a1)
@@ -308,8 +311,7 @@ export function evaluateTimeline(t) {
         progress: seg(t, 9.6, 10.4),
       };
       hud.callouts.push({ anchor: 'ENTRY_JEWEL', label: 'RUBY IMPULSE', ox: 16, oy: -26 });
-      hud.callouts.push({ anchor: 'ESCAPE_WHEEL', label: 'ESCAPE WHEEL', ox: -22, oy: 22 });
-      hud.callouts.push({ anchor: 'PALLET_FORK', label: 'PALLET FORK', ox: 14, oy: 24 });
+      hud.callouts.push({ anchor: 'PALLET_FORK', label: 'FORK', ox: -28, oy: 24 });
 
       // Escape wheel CW rotation arrow (-theta -> a0 > a1)
       if (t >= 10.5 && t <= 16.8) {
@@ -320,12 +322,6 @@ export function evaluateTimeline(t) {
           a0: 1.24,
           a1: 0.78,
         });
-        // Impulse vector arrow: brass tooth pushing entry ruby outward-upward
-        hud.arrows.push({
-          type: 'line',
-          fromWorld: [-2.25, 1.05, 0.32],
-          toWorld: [-1.45, 1.85, 0.32],
-        });
       }
     } else if (t < 25.0) {
       // Stage 2: DROP (2.60 -> 4.00 MS) — 12° advance & exit ruby lock
@@ -335,8 +331,7 @@ export function evaluateTimeline(t) {
         progress: seg(t, 17.6, 18.4),
       };
       hud.callouts.push({ anchor: 'EXIT_JEWEL', label: 'EXIT RUBY', ox: 18, oy: 22 });
-      hud.callouts.push({ anchor: 'BANKING_PIN', label: 'BANKING PIN', ox: 14, oy: -22 });
-      hud.callouts.push({ anchor: 'ESCAPE_WHEEL', label: '15-TOOTH WHEEL', ox: -24, oy: -26 });
+      hud.callouts.push({ anchor: 'BANKING_PIN', label: 'BANKING PIN', ox: -36, oy: -22 });
 
       // Escape wheel CW 12° advance arrow (a0 > a1)
       if (t >= 18.2 && t <= 23.6) {
@@ -357,26 +352,6 @@ export function evaluateTimeline(t) {
       };
       hud.callouts.push({ anchor: 'BALANCE_WHEEL', label: 'BALANCE WHEEL', ox: -54, oy: -18 });
       hud.callouts.push({ anchor: 'HAIRSPRING', label: 'HAIRSPRING', ox: -66, oy: 18 });
-      hud.callouts.push({ anchor: 'BALANCE_BRIDGE', label: 'RUBY BEARING', ox: -28, oy: -26 });
-
-      // First half (25.2~29.6s): balance CCW free swing (a0 < a1) / Second half (30.2~34.5s): return CW swing (a0 > a1)
-      if (t >= 25.3 && t <= 29.5) {
-        hud.arrows.push({
-          type: 'arc',
-          centerWorld: [3.6, 3.6, 0.65],
-          radius: 3.55,
-          a0: -0.15,
-          a1: 0.85,
-        });
-      } else if (t >= 30.2 && t <= 34.5) {
-        hud.arrows.push({
-          type: 'arc',
-          centerWorld: [3.6, 3.6, 0.65],
-          radius: 3.55,
-          a0: 0.85,
-          a1: -0.15,
-        });
-      }
     }
 
     return { camera, mech, hud };
@@ -400,7 +375,6 @@ export function evaluateTimeline(t) {
       count: Math.min(24, Math.floor(dt * 8.0) + 1),
       empty: false,
     };
-    hud.callouts.push({ anchor: 'MAINSPRING', label: 'MAINSPRING', ox: -14, oy: 20 });
     hud.callouts.push({ anchor: 'GEAR_TRAIN', label: 'GEAR TRAIN', ox: -28, oy: -22 });
     hud.callouts.push({ anchor: 'SECONDS_HAND', label: 'SECONDS HAND', ox: -54, oy: -18 });
   } else {

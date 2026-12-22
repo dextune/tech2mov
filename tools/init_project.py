@@ -109,6 +109,7 @@ def build_starter_index_html(title: str, model_file: str, model_class: str) -> s
     import * as THREE from './node_modules/three/build/three.module.js';
     import {{ PixelPostPipeline }} from '../../../_shared/engine/pixelShader.js';
     import {{ PixelHUD }} from '../../../_shared/engine/hudCanvas.js';
+    import {{ ConfigurableHUD, resolveHudConfig }} from '../../../_shared/engine/hudTheme.js';
     import {{ {model_class} }} from './src/{model_file}';
     import {{ evaluateTimeline, TIMELINE_META }} from './src/timeline.js';
 
@@ -138,6 +139,17 @@ def build_starter_index_html(title: str, model_file: str, model_class: str) -> s
       totalLabel: TIMELINE_META.totalLabel,
     }});
 
+    const params = new URLSearchParams(window.location.search);
+    let manifestUi = {{ preset: 'minimal-kinetic' }};
+    try {{
+      const resp = await fetch('../project.json');
+      if (resp.ok) {{
+        const manifest = await resp.json();
+        if (manifest?.ui) manifestUi = manifest.ui;
+      }}
+    }} catch (_) {{}}
+    const ui = new ConfigurableHUD(hudCanvas, hud, resolveHudConfig(manifestUi, params), W, H);
+
     const compCanvas = document.createElement('canvas');
     compCanvas.width = W;
     compCanvas.height = H;
@@ -157,50 +169,17 @@ def build_starter_index_html(title: str, model_file: str, model_class: str) -> s
       subject.scene.updateMatrixWorld(true);
       pipeline.render(subject.scene, camera);
 
-      hud.clear();
-
-      for (const arr of hudState.arrows || []) {{
-        if (arr.type === 'line') {{
-          const p0 = subject.projectWorld(arr.fromWorld[0], arr.fromWorld[1], arr.fromWorld[2], camera, W, H);
-          const p1 = subject.projectWorld(arr.toWorld[0], arr.toWorld[1], arr.toWorld[2], camera, W, H);
-          hud.drawYellowArrow([p0, p1]);
-        }} else if (arr.type === 'arc') {{
-          const pts = [];
-          const steps = 12;
-          const [cx, cy, cz] = arr.centerWorld;
-          for (let i = 0; i <= steps; i++) {{
-            const a = arr.a0 + ((arr.a1 - arr.a0) * i) / steps;
-            pts.push(subject.projectWorld(cx + Math.cos(a) * arr.radius, cy + Math.sin(a) * arr.radius, cz, camera, W, H));
-          }}
-          hud.drawYellowArrow(pts);
-        }} else if (arr.type === 'arc3D') {{
-          const pts = [];
-          const steps = 14;
-          const [cx, cy, cz] = arr.centerWorld;
-          for (let i = 0; i <= steps; i++) {{
-            const a = arr.a0 + ((arr.a1 - arr.a0) * i) / steps;
-            pts.push(subject.projectWorld(cx, cy + Math.cos(a) * arr.radius, cz + Math.sin(a) * arr.radius, camera, W, H));
-          }}
-          hud.drawYellowArrow(pts);
-        }}
-      }}
-
-      for (const c of hudState.callouts || []) {{
-        const pt = subject.projectAnchor(c.anchor, camera, W, H);
-        if (pt && pt.z < 1) {{
-          hud.drawCallout(c.label, pt.x, pt.y, c.ox, c.oy);
-        }}
-      }}
-
-      hud.drawSpeedBadge(hudState.speedBadge);
-      hud.drawIntroCard(hudState.introCard);
-      hud.drawTitleBox(hudState.titleBox);
-      hud.drawTimelineBar(hudState.timeline);
-      hud.drawRoundsCounter(hudState.roundsCounter);
-      hud.drawWatermark(hudState.watermark);
+      ui.renderFrame({{
+        hudState,
+        mech,
+        t,
+        projectAnchor: (name) => subject.projectAnchor(name, camera, W, H),
+        projectWorld: (x, y, z) => subject.projectWorld(x, y, z, camera, W, H),
+      }});
     }}
 
     window.ENGINE_META = {{ width: W, height: H, fps: FPS, totalFrames: TOTAL_FRAMES }};
+    window.setUiConfig = (nextUi) => ui.setConfig(nextUi);
     window.renderFrameDataUrl = (frameIndex) => {{
       renderAtTime(frameIndex / FPS);
       compCtx.clearRect(0, 0, W, H);
@@ -211,7 +190,6 @@ def build_starter_index_html(title: str, model_file: str, model_class: str) -> s
     window.renderAtTime = renderAtTime;
     window.__ENGINE_READY = true;
 
-    const params = new URLSearchParams(window.location.search);
     if (params.has('t')) {{
       renderAtTime(parseFloat(params.get('t')) || 0);
     }} else if (params.get('preview') === '1') {{
@@ -661,10 +639,18 @@ def init_project(args: argparse.Namespace) -> Path:
         "slug": slug,
         "title": args.title,
         "mode": args.mode,
+        "taxonomy": args.taxonomy,
         "created": today,
         "episode": episode_id,
         "exportFile": export_name,
         "hudLanguage": args.lang,
+        "factsFile": "./facts.json",
+        "ui": {
+            "preset": args.ui_preset,
+            "palette": {},
+            "safeZone": {},
+            "slots": {},
+        },
         "video": {
             "nativeWidth": 270,
             "nativeHeight": 480,
@@ -720,17 +706,18 @@ def init_project(args: argparse.Namespace) -> Path:
     (project_dir / "scripts" / "verify_engine.mjs").write_text(build_wrapper_verify_mjs(), encoding="utf-8")
     (project_dir / "scripts" / "assertions.mjs").write_text(build_starter_assertions_mjs(), encoding="utf-8")
 
-    # 5) Populate 3 docs from _templates
+    # 5) Populate docs & facts contract from _templates
     mode_label = (
         "Mode A — Reference Video Reverse-Engineering & Engineering Refinement"
         if args.mode == "reference"
         else "Mode B — Topic-Based Collaborative Scenario Planning"
     )
-    for tmpl_name in ("project.md", "storyboard.md", "history.md"):
+    for tmpl_name in ("research.md", "facts.json", "project.md", "storyboard.md", "history.md"):
         tmpl_path = TEMPLATES_DIR / tmpl_name
         content = tmpl_path.read_text(encoding="utf-8")
         replacements = {
             "<Project Title>": args.title,
+            "<Video Title>": args.title,
             "<topic-slug>": slug,
             "<slug>": slug,
             "<video-slug>": slug,
@@ -738,10 +725,13 @@ def init_project(args: argparse.Namespace) -> Path:
             "YYYY-MM-DD HH:mm": now_hm,
             "YYYY-MM-DD": today,
             "<Total duration, e.g. 40.0s>": f"{args.duration:.1f}s",
+            "<total duration, e.g., 40.0s>": f"{args.duration:.1f}s",
             "<subject>Model.js": model_file,
         }
         for k, v in replacements.items():
             content = content.replace(k, v)
+        if tmpl_name == "facts.json":
+            content = content.replace('"taxonomy": "discrete-cycle"', f'"taxonomy": "{args.taxonomy}"')
         if tmpl_name == "project.md":
             content = content.replace("- **Status**: `Active` | `Completed` | `Archived`", f"- **Status**: `Active` ({mode_label})")
         (project_dir / tmpl_name).write_text(content, encoding="utf-8")
@@ -767,7 +757,19 @@ if __name__ == "__main__":
     parser.add_argument("--slug", required=True, help="Project folder slug in kebab-case (e.g. four-stroke-engine)")
     parser.add_argument("--title", required=True, help="Human-readable project title")
     parser.add_argument("--mode", choices=["topic", "reference"], default="topic", help="Entry workflow mode")
+    parser.add_argument(
+        "--taxonomy",
+        choices=["discrete-cycle", "continuous-flow", "transient-event"],
+        default="discrete-cycle",
+        help="Machine taxonomy (controls HUD metaphor & research template)",
+    )
     parser.add_argument("--lang", choices=["en", "ko"], default="en", help="HUD display language")
+    parser.add_argument(
+        "--ui-preset",
+        choices=["classic-boxed", "minimal-kinetic", "blueprint-plate", "thermal-telemetry"],
+        default="minimal-kinetic",
+        help="Default declarative HUD preset written to project.json",
+    )
     parser.add_argument("--duration", type=float, default=40.0, help="Video duration in seconds")
     parser.add_argument("--fps", type=int, default=30, help="Frames per second")
     parser.add_argument("--cycle-ms", type=float, default=83.0, help="Duration of 1 physical cycle in ms")

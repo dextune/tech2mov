@@ -13,7 +13,7 @@
 | `v0.2` | `2026-12-20 22:16` | Fixed inverted cutaway direction, pulled back 9:16 camera Z, tuned lighting/Bayer dither/particles | 2nd Preview Pass |
 | `v0.3` | `2026-12-20 22:19` | Expanded opening/ending full-shot margins, aligned locking collar, 1st full render (`21.15 MB`) | Found `8.0s` bullet tracking lag during 40-frame QA |
 | `v0.4` | `2026-12-20 22:21` | Synced live bullet-X camera tracking for `6.5~9.95s` & final re-render (`21.17 MB`) | **Final Audio & Visual QA Pass** |
-| `v0.5` | `2026-12-20 22:26` | Migrated from `flow-movie` to standalone `c:\project-sub\pixel-movie` workspace & codified standards | Preview verified after migration |
+| `v0.5` | `2026-12-20 22:26` | Migrated from `flow-movie` to standalone `c:\project-sub\tech2mov` workspace & codified standards | Preview verified after migration |
 | `v0.6` | `2026-12-20 23:09` | Option A AK-47 cutaway precision overhaul (clearances, rotating bolt, gas port, ejector, 30-rd follower, 12 RPS, audio, HUD) | **Final Audio & Visual QA Pass (`24.08 MB`)** |
 | `v0.7` | `2026-12-20 23:16` | Promoted lessons to workspace standards (`AGENTS.md`, `README.md`, `_templates/`) & automated QA pipeline (`verify_engine.mjs`, `render_video.py`) | **Pipeline QA Pass** |
 | `v0.8` | `2026-12-20 23:34` | Extracted shared core (`_shared/`), dual-mode CLI (`tools/analyze_reference.py`, `init_project.py`), generic contract verifier (`verify_project.mjs`), and batch clip renderer (`render_pipeline.py`) | **Shared Pipeline Pass** |
@@ -108,10 +108,10 @@
 
 ### `v0.5` — `2026-12-20 22:26 (KST)` — Standalone Workspace Migration & Documentation
 - **Changes**:
-  - Separated from the Google Flow workspace (`c:\project-sub\flow-movie`) and migrated the full project to `c:\project-sub\pixel-movie\projects\pixel-rifle-shorts`.
+  - Separated from the Google Flow workspace (`c:\project-sub\flow-movie`) and migrated the full project to `c:\project-sub\tech2mov\projects\pixel-rifle-shorts`.
   - Created root [AGENTS.md](../../AGENTS.md), [README.md](../../README.md), and `_templates/` (`project.md`, `storyboard.md`, `history.md`), establishing the debug history rule (`[SOP E]`).
 - **Verification evidence**:
-  - Ran `python c:\project-sub\pixel-movie\projects\pixel-rifle-shorts\scripts\render_video.py --preview` after migration (`preview_sheet.png` regenerated cleanly).
+  - Ran `python c:\project-sub\tech2mov\projects\pixel-rifle-shorts\scripts\render_video.py --preview` after migration (`preview_sheet.png` regenerated cleanly).
   - Verified complete removal of legacy `c:\project-sub\flow-movie\projects\pixel-rifle-shorts`.
 - **Future expansion candidates**:
   - Add Korean HUD font/text mode option (`?lang=ko` / `--lang ko`).
