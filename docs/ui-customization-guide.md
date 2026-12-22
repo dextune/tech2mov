@@ -37,9 +37,9 @@ x=0                             x=270
 
 ### Compare All 4 Presets in One Shot (~3 seconds)
 ```bash
-python3 tools/preview_ui_presets.py --project projects/turbocharger --time 19.5
+python3 tools/preview_ui_presets.py --project examples/turbocharger --time 19.5
 # Add --debug-ui to overlay safe-zone & Y-coordinate ruler:
-python3 tools/preview_ui_presets.py --project projects/turbocharger --time 33.2 --debug-ui
+python3 tools/preview_ui_presets.py --project examples/turbocharger --time 33.2 --debug-ui
 ```
 This outputs `episodes/ep01-<slug>/assets/preview/ui_presets_sheet.png` showing all 4 presets side-by-side at the exact same timestamp.
 
@@ -153,7 +153,7 @@ python3 tools/init_project.py \
 
 ## 5. When to Write a Project-Local Custom HUD Module
 
-Use `_shared/engine/hudTheme.js` for 90% of projects. Only create a project-local HUD module (like `projects/four-stroke-engine/engine/src/sectionPlate.js` or `projects/watch-escapement/engine/src/beatChart.js`) when a topic needs a **bespoke scientific instrument** such as:
+Use `_shared/engine/hudTheme.js` for 90% of projects. Only create a project-local HUD module (like `examples/turbocharger/engine/src/turboHud.js`) when a topic needs a **bespoke scientific instrument** such as:
 - A live multi-channel oscilloscope / strip chart (`BeatChart`)
 - Custom sectional schematic pictograms (`SectionPlate`)
 - A dedicated dial/gauge geometry tied to domain physics

@@ -5,8 +5,8 @@
 - Outputs a single horizontal contact sheet PNG so you can compare UI layout & design in seconds.
 
 Example usage:
-  python3 tools/preview_ui_presets.py --project projects/turbocharger --time 19.5
-  python3 tools/preview_ui_presets.py --project projects/turbocharger --time 33.2 --debug-ui
+  python3 tools/preview_ui_presets.py --project examples/turbocharger --time 19.5
+  python3 tools/preview_ui_presets.py --project examples/turbocharger --time 33.2 --debug-ui
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ PRESETS = ["classic-boxed", "minimal-kinetic", "blueprint-plate", "thermal-telem
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Capture a 4-way visual comparison sheet of all built-in HUD presets")
-    parser.add_argument("--project", required=True, help="Project directory (e.g. projects/turbocharger)")
+    parser.add_argument("--project", required=True, help="Project directory (e.g. examples/turbocharger)")
     parser.add_argument("--time", type=float, default=19.5, help="Timestamp in seconds to render")
     parser.add_argument("--debug-ui", action="store_true", help="Overlay safe-zone & coordinate ruler (?debugUi=1)")
     parser.add_argument("--out", default="", help="Optional output PNG path")

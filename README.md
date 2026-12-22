@@ -9,26 +9,23 @@ Everything is reproducible from code: Three.js WebGL2 (`270×480` native render 
 
 ---
 
-## Completed Projects (3)
+## Completed Example (`examples/`)
 
-| Project | Topic & Operating Spec | Final Video (`MP4`) | Docs |
+| Example | Topic & Operating Spec | Final Video (`MP4`) | Artifacts & Logs |
 | :--- | :--- | :--- | :--- |
-| **`pixel-rifle-shorts`** | **How Automatic Rifles Work (AK-47 3D Cutaway)**<br>`83.0 MS` / `12 SHOTS A SECOND` · `FIRE · GAS · UNLOCK · EJECT · FEED · LOCK` | [how-automatic-rifles-work.mp4](./projects/pixel-rifle-shorts/exports/how-automatic-rifles-work.mp4) (`24.08 MB`) | [storyboard](./projects/pixel-rifle-shorts/storyboard.md) · [project](./projects/pixel-rifle-shorts/project.md) · [history](./projects/pixel-rifle-shorts/history.md) |
-| **`four-stroke-engine`** | **4-Stroke DOHC Gasoline Internal Combustion Engine**<br>`20.0 MS` / `6,000 RPM` (`50 COMBUSTIONS/SEC`) · `INTAKE · COMPRESS · POWER · EXHAUST` | [four-stroke-engine.mp4](./projects/four-stroke-engine/exports/four-stroke-engine.mp4) (`27.31 MB`) | [storyboard](./projects/four-stroke-engine/storyboard.md) · [project](./projects/four-stroke-engine/project.md) · [history](./projects/four-stroke-engine/history.md) |
-| **`watch-escapement`** | **Mechanical Watch Swiss Lever Escapement**<br>`125.0 MS` / `28,800 vph` (`8 TICKS/SEC`) · `UNLOCK · IMPULSE · DROP · SWING` | [watch-escapement.mp4](./projects/watch-escapement/exports/watch-escapement.mp4) (`16.41 MB`) | [storyboard](./projects/watch-escapement/storyboard.md) · [project](./projects/watch-escapement/project.md) · [history](./projects/watch-escapement/history.md) |
+| **`turbocharger`** | **How Turbochargers Work (3D Cutaway v2.1)**<br>`150,000 RPM` (`2,500 rev/s`, `2.00 MS / 5 REVS`) · `EXHAUST · TURBINE · SHAFT · COMP · BOOST` · Minimalist Kinetic UI | [turbocharger.mp4](./examples/turbocharger/exports/turbocharger.mp4) (`20.86 MB`) | [research](./examples/turbocharger/research.md) · [facts](./examples/turbocharger/facts.json) · [storyboard](./examples/turbocharger/storyboard.md) · [project](./examples/turbocharger/project.md) · [history](./examples/turbocharger/history.md) |
+
+> Each example folder stores the complete reproducible bundle: final MP4, 3D model/timeline/HUD code, primary-source research, adversarial fact-check contract (`facts.json`), storyboard, debug/QA history log, preview sheets, diagnostic sheets, and 1fps full-duration QA sheets.
 
 ---
 
 ## Preview Sheet Gallery
 
-### 1. How Automatic Rifles Work (`pixel-rifle-shorts`)
-![pixel-rifle-shorts preview](./projects/pixel-rifle-shorts/episodes/ep01-automatic-rifle/assets/preview/preview_sheet.png)
+### How Turbochargers Work (`examples/turbocharger`)
+![turbocharger preview](./examples/turbocharger/episodes/ep01-turbocharger/assets/preview/preview_sheet.png)
 
-### 2. 4-Stroke DOHC Gasoline Engine (`four-stroke-engine`)
-![four-stroke-engine preview](./projects/four-stroke-engine/episodes/ep01-four-stroke-engine/assets/preview/preview_sheet.png)
-
-### 3. Mechanical Watch Swiss Lever Escapement (`watch-escapement`)
-![watch-escapement preview](./projects/watch-escapement/episodes/ep01-watch-escapement/assets/preview/preview_sheet.png)
+### 4-Way UI Preset Comparison (`examples/turbocharger`)
+![ui presets comparison](./examples/turbocharger/episodes/ep01-turbocharger/assets/preview/ui_presets_sheet.png)
 
 ---
 
@@ -56,10 +53,9 @@ tech2mov/
 │   ├── project.md
 │   ├── storyboard.md
 │   └── history.md
-└── projects/                              # Individual topic project folders
-    ├── pixel-rifle-shorts/                # AK-47 automatic rifle mechanism (v0.1–v0.8)
-    ├── four-stroke-engine/                # 4-stroke DOHC gasoline engine (v0.1–v1.0)
-    └── watch-escapement/                  # Swiss lever escapement (v0.1–v1.0)
+├── examples/                              # Complete reference example bundles (MP4 + source + research + logs + QA sheets)
+│   └── turbocharger/                      # Single-scroll exhaust turbocharger (v2.1, Gate 2 PASS, Minimalist Kinetic UI)
+└── projects/                              # Active workspace folder for new topic projects
 ```
 
 ---
@@ -78,11 +74,11 @@ pip install -r requirements.txt
 playwright install chromium
 
 # 2) Install Three.js inside the target project's engine/ folder
-cd projects/pixel-rifle-shorts/engine
+cd examples/turbocharger/engine
 npm install
 ```
 
-> On Windows, `tools/init_project.py` automatically links existing `pixel-rifle-shorts/engine/node_modules` via a directory Junction to skip redundant installs.
+> On Windows/Linux, `tools/init_project.py` automatically links existing `examples/turbocharger/engine/node_modules` via Junction/symlink to skip redundant installs.
 
 ---
 

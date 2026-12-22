@@ -33,10 +33,9 @@ tech2mov/
 │   ├── project.md                         # Project metadata, cycle specs, color palette, and QA template
 │   ├── storyboard.md                      # Dual-mode brief, coordinate contract, Shot-by-Shot Composition Sheet, 3D anchors
 │   └── history.md                         # Versioned code change, numeric diff, debugging, and QA trace log template
-└── projects/                              # Individual topic project folders (kebab-case)
-    ├── pixel-rifle-shorts/                # [Completed] How automatic rifles work (AK-47 3D cutaway)
-    ├── four-stroke-engine/                # [Completed] 4-stroke DOHC gasoline engine 3D cutaway
-    └── watch-escapement/                  # [Completed] Mechanical watch Swiss lever escapement 3D cutaway
+└── examples/                              # Reference completed project archive (video + all sources, research, logs & QA)
+    └── turbocharger/                      # [Completed v2.1] Single-scroll exhaust turbocharger (3D cutaway, Minimalist Kinetic UI)
+└── projects/                              # Active workspace folder for new topic projects (kebab-case)
 ```
 
 ### Individual Project Structure (`projects/<topic-slug>/`)

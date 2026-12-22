@@ -7,7 +7,7 @@
   and audio core (synth_core).
 
 Example usage:
-  python tools/init_project.py --slug four-stroke-engine --title "How a Four-Stroke Engine Works" --mode topic --lang en --cycle-ms 20 --stages "INTAKE,COMPRESS,IGNITE,EXHAUST"
+  python tools/init_project.py --slug wankel-engine --title "How a Wankel Engine Works" --mode topic --lang en --cycle-ms 30 --stages "INTAKE,COMPRESS,IGNITE,EXHAUST"
   python tools/init_project.py --slug mechanical-watch --title "How Mechanical Watches Work" --mode reference --ref-video C:/refs/watch.mp4
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ from pathlib import Path
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
 PROJECTS_DIR = WORKSPACE_ROOT / "projects"
 TEMPLATES_DIR = WORKSPACE_ROOT / "_templates"
-REF_NODE_MODULES = PROJECTS_DIR / "pixel-rifle-shorts" / "engine" / "node_modules"
+REF_NODE_MODULES = WORKSPACE_ROOT / "examples" / "turbocharger" / "engine" / "node_modules"
 
 
 def to_pascal_case(slug: str) -> str:
@@ -754,7 +754,7 @@ def init_project(args: argparse.Namespace) -> Path:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Scaffold a new 8-bit 3D cutaway engineering shorts project")
-    parser.add_argument("--slug", required=True, help="Project folder slug in kebab-case (e.g. four-stroke-engine)")
+    parser.add_argument("--slug", required=True, help="Project folder slug in kebab-case (e.g. wankel-engine)")
     parser.add_argument("--title", required=True, help="Human-readable project title")
     parser.add_argument("--mode", choices=["topic", "reference"], default="topic", help="Entry workflow mode")
     parser.add_argument(

@@ -9,7 +9,7 @@
  *   6) Project-specific custom assertions.mjs extreme kinematic state assertions
  *
  * Example usage:
- *   node tools/verify_project.mjs --project projects/pixel-rifle-shorts
+ *   node tools/verify_project.mjs --project examples/turbocharger
  */
 import fs from 'node:fs/promises';
 import fsSync from 'node:fs';

@@ -8,10 +8,10 @@ project.json-driven Universal Fast RGBA Batch Renderer & Automated Visual/Audio 
   5) --preview / --diag (with top t=XX.XXs header bar) / --qa / --with-qa (ffprobe + WAV silence/clipping scan + 1fps QA sheets)
 
 Example usage:
-  python tools/render_pipeline.py --project projects/pixel-rifle-shorts --preview
-  python tools/render_pipeline.py --project projects/pixel-rifle-shorts --diag 4.8,8.6,18.5
-  python tools/render_pipeline.py --project projects/pixel-rifle-shorts --start-sec 16.7 --end-sec 20.7 --out qa_unlock.mp4
-  python tools/render_pipeline.py --project projects/pixel-rifle-shorts --with-qa
+  python tools/render_pipeline.py --project examples/turbocharger --preview
+  python tools/render_pipeline.py --project examples/turbocharger --diag 5.2,11.5,19.5,33.2
+  python tools/render_pipeline.py --project examples/turbocharger --start-sec 16.0 --end-sec 20.0 --out qa_shaft.mp4
+  python tools/render_pipeline.py --project examples/turbocharger --with-qa
 """
 from __future__ import annotations
 

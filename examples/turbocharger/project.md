@@ -38,17 +38,17 @@
 
 ```bash
 # 0) Automated headless facts.json + full-frame + kinematic + 3D anchor + runCustomAssertions verification
-node projects/turbocharger/scripts/verify_engine.mjs
+node examples/turbocharger/scripts/verify_engine.mjs
 
 # 1) Synthesize 8-bit BGM + physically accurate turbo SFX (hot-side wastegate bypass roar, zero BOV flutter)
-python3 projects/turbocharger/scripts/generate_audio.py --out projects/turbocharger/episodes/ep01-turbocharger/assets/soundtrack.wav
+python3 examples/turbocharger/scripts/generate_audio.py --out examples/turbocharger/episodes/ep01-turbocharger/assets/soundtrack.wav
 
 # 2) Fast preview & causal diagnostic sheets
-python3 projects/turbocharger/scripts/render_video.py --preview
-python3 projects/turbocharger/scripts/render_video.py --diag 5.2,11.5,14.5,19.5,25.2,31.5,33.2,36.0,38.8
+python3 examples/turbocharger/scripts/render_video.py --preview
+python3 examples/turbocharger/scripts/render_video.py --diag 5.2,11.5,14.5,19.5,25.2,31.5,33.2,36.0,38.8
 
 # 3) Final 1080x1920 30fps MP4 render + automated QA (ffprobe / WAV RMS / 1fps sheets)
-python3 projects/turbocharger/scripts/render_video.py --with-qa
+python3 examples/turbocharger/scripts/render_video.py --with-qa
 ```
 
 ---
