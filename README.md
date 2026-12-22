@@ -1,7 +1,14 @@
 <h1 align="center">Tech2Mov</h1>
 
 <p align="center">
-  <strong>Code-driven 8-bit 3D cutaway engineering &amp; technology Shorts, reproducible from source.</strong>
+  <a href="promo/exports/tech2mov-brochure.mp4">
+    <img src="promo/exports/tech2mov-brochure.gif" alt="Tech2Mov — From code to 8-bit motion (Live Dual Demo Showcase)" width="100%">
+  </a>
+</p>
+
+<p align="center">
+  <strong>Code-driven 8-bit 3D cutaway engineering &amp; technology Shorts, reproducible from source.</strong><br>
+  <sub><a href="promo/exports/tech2mov-brochure.mp4">Watch 720p MP4 with Audio (16s · 5.2 MB)</a></sub>
 </p>
 
 <p align="center">
