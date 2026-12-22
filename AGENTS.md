@@ -2,7 +2,7 @@
 
 This workspace is a standard guide for systematically planning, modeling, animating, synthesizing audio, rendering, and inspecting **code-driven 8-bit 3D cutaway pixel engineering Shorts**.
 
-**Core principle: 1 video topic = 1 `projects/<topic-slug>/` folder (shared core lives in `_shared/` & `tools/`)**
+**Core principle: 1 video topic = 1 `projects/<topic-slug>/` folder (shared core lives in `core/`, CLI pipelines in `scripts/`, templates in `templates/`)**
 
 ---
 
@@ -12,30 +12,42 @@ This workspace is a standard guide for systematically planning, modeling, animat
 tech2mov/
 ├── AGENTS.md                              # Agent Standard Operating Procedure (SOP) and production/QA master guide
 ├── README.md                              # Workspace overview and quick CLI execution guide
-├── _shared/                               # Shared rendering, kinematics, HUD, and audio core across all projects
+├── package.json                           # Workspace-root Node ESM manifest (shared three.js + npm verify scripts)
+├── requirements.txt                       # Python dependencies (playwright, numpy, scipy)
+├── docs/                                  # Architecture & customization guides (system layers, UI themes, safe zones)
+│   ├── architecture.md                    # Layered architecture, module contracts, verifier invariants & test strategy
+│   └── ui-customization-guide.md          # Declarative HUD presets, safe zones & slot overrides
+├── core/                                  # Shared rendering, kinematics, HUD, and audio core across all projects
 │   ├── engine/
-│   │   ├── pixelShader.js                 # 270x480 Bayer 4x4 dithering + 1px depth outline + pixel bloom
-│   │   ├── hudCanvas.js                   # Built-in 5x7 English bitmap font + Unicode dot fallback + classic boxed HUD
+│   │   ├── pixelShader.js                 # 270x480 Bayer 4x4 dithering + depth & coplanar color 1px outline + pixel bloom
+│   │   ├── hudCanvas.js                   # Built-in 5x7 English bitmap font (FONT_5X7) + Unicode dot fallback + palette-aware classic HUD
 │   │   ├── hudTheme.js                    # Declarative UI presets (classic-boxed, minimal-kinetic, blueprint-plate, thermal-telemetry), slot positioning & ?debugUi=1 grid
-│   │   └── cutawayUtils.js                # +Z open tube, coil spring, mulberry32, SLOW-MO auto-derivative, anchor registry
+│   │   └── cutawayUtils.js                # +Z open tube, coil spring, mulberry32, unit-aware SLOW-MO auto-derivative (S/MS/US/NS), anchor registry
 │   └── audio/
 │       └── synth_core.py                  # 44.1kHz BPM 90 dark synthwave BGM, mechanical SFX DSP core & limiter
-├── tools/                                 # Shared workspace pipeline CLI tools
+├── scripts/                               # Shared workspace pipeline CLI tools & shared Python helpers
+│   ├── lib/
+│   │   └── runtime_env.py                 # Shared workspace paths, HTTP server, and zero-config FFmpeg/Playwright auto-discovery
 │   ├── analyze_reference.py               # [Mode A] Reference video analyzer (pixel scale, scene cuts, BPM, transients)
-│   ├── init_project.py                    # [Mode A & B] One-click new project scaffolding generator (--taxonomy, --ui-preset)
+│   ├── init_project.py                    # [Mode A & B] Taxonomy- & unit-aware project scaffolding generator (--taxonomy, --ui-preset, --unit)
 │   ├── preview_ui_presets.py              # 4-way visual comparison sheet generator across all built-in HUD presets
-│   ├── verify_project.mjs                 # Generic headless verifier driven by project.json & facts.json contracts
+│   ├── verify_project.mjs                 # Generic headless verifier (facts, bounds, FONT_5X7, overflow, 3D frustum & assertions)
 │   └── render_pipeline.py                 # High-speed RGBA batch renderer, clip mode, anomaly detection (black/silent), auto-QA
-├── _templates/                            # Standard templates for new project manifests, research, facts, storyboards, and history
+├── tests/                                 # Automated regression test suite (run via `npm test`)
+│   ├── core.test.mjs                      # cutawayUtils (S/MS/US/NS), FONT_5X7 & hudTheme preset unit tests
+│   ├── verify_project.test.mjs            # Positive & negative contract tests for scripts/verify_project.mjs
+│   └── test_pipeline.py                   # runtime_env discovery, init_project scaffolding & synth_core audio invariants
+├── templates/                             # Standard templates for new project manifests, research, facts, storyboards, and history
 │   ├── project.json                       # Declarative video, taxonomy, factsFile, cycle, and kinematicContract template
 │   ├── research.md                        # [Gate 1] Primary-source domain & visual anatomy research + misconception traps template
 │   ├── facts.json                         # [Gate 1–2] Machine-checkable physics/fact contract & adversarial review sign-off
 │   ├── project.md                         # Project metadata, cycle specs, color palette, and QA template
 │   ├── storyboard.md                      # Dual-mode brief, coordinate contract, Shot-by-Shot Composition Sheet, 3D anchors
 │   └── history.md                         # Versioned code change, numeric diff, debugging, and QA trace log template
-└── examples/                              # Reference completed project archive (video + all sources, research, logs & QA)
-    └── turbocharger/                      # [Completed v2.1] Single-scroll exhaust turbocharger (3D cutaway, Minimalist Kinetic UI)
-└── projects/                              # Active workspace folder for new topic projects (kebab-case)
+├── examples/                              # Reference completed project archive (video + all sources, research, logs & QA)
+│   └── turbocharger/                      # [Completed v2.1] Single-scroll exhaust turbocharger (3D cutaway, Minimalist Kinetic UI)
+└── projects/                              # Active workspace folder for topic projects (kebab-case)
+    └── hdd-read-write/                    # [Completed v1.0] Hard Disk Drive (HDD) Read/Write Head (Classic Boxed UI)
 ```
 
 ### Individual Project Structure (`projects/<topic-slug>/`)
@@ -48,17 +60,16 @@ projects/<topic-slug>/
 ├── project.md                             # Topic overview, color coding, reproduction commands, final QA results
 ├── storyboard.md                          # Scenario brief, coordinate contract, Shot-by-Shot Composition Sheet, 3D anchors
 ├── history.md                             # [Required] Versioned code/numeric diffs (Before -> After), root causes, QA audit history
-├── engine/                                # 3D pixel rendering host (links to _shared/engine/ modules)
-│   ├── package.json                       # three dependency
-│   ├── index.html                         # 270x480 WebGL2 + HUD composite host (?preview=1, ?t=<sec>)
+├── engine/                                # 3D pixel rendering host (imports workspace-root three.js & core/engine/ modules)
+│   ├── index.html                         # 270x480 WebGL2 + HUD composite host (?preview=1, ?t=<sec>, ?preset=...)
 │   └── src/
 │       ├── <subject>Model.js              # Topic 3D cutaway assembly, voxel particles, 3D anchors
 │       └── timeline.js                    # Deterministic pure evaluation engine: time t -> { camera, mech, hud }
 ├── scripts/
 │   ├── assertions.mjs                     # Topic extreme kinematic state assertions (clearance, impact, rotation sign, count)
-│   ├── verify_engine.mjs                  # Local wrapper calling tools/verify_project.mjs
-│   ├── generate_audio.py                  # Synchronized SFX synthesizer built on _shared/audio/synth_core.py
-│   └── render_video.py                    # Local wrapper calling tools/render_pipeline.py
+│   ├── verify_engine.mjs                  # Local wrapper calling scripts/verify_project.mjs
+│   ├── generate_audio.py                  # Synchronized SFX synthesizer built on core/audio/synth_core.py
+│   └── render_video.py                    # Local wrapper calling scripts/render_pipeline.py
 ├── episodes/
 │   └── ep01-<slug>/assets/
 │       ├── ref_analysis/                  # [Mode A only] reference_analysis.md/.json and scene sheets
@@ -81,10 +92,10 @@ Start in one of the **two entry modes (Mode A / Mode B)** depending on the user'
 #### Mode A — Reference-Driven Mode
 When the user provides a reference video file (`.mp4`, `.mov`, `.webm`, etc.):
 1. **Run automated quantitative reverse engineering**:
-   ```powershell
-   python tools/init_project.py --slug <topic-slug> --title "<Title>" --mode reference --ref-video <video-path>
+   ```bash
+   python3 scripts/init_project.py --slug <topic-slug> --title "<Title>" --mode reference --ref-video <video-path>
    ```
-   (Or run standalone on an existing folder: `python tools/analyze_reference.py --video <video-path> --out projects/<slug>/episodes/ep01-<slug>/assets/ref_analysis`)
+   (Or run standalone on an existing folder: `python3 scripts/analyze_reference.py --video <video-path> --out projects/<slug>/episodes/ep01-<slug>/assets/ref_analysis`)
 2. **Inspect visual and audio reports**:
    - Open the generated `reference_analysis.md`, `ref_1fps_*.png`, and `ref_scenes_sheet.png` to inspect: (1) native pixel grid scale (e.g., `4×` -> `270×480`), (2) scene cut timings, camera framing, and HUD text layout, (3) estimated BPM, sub-bass ratio, and key SFX transient timestamps.
 3. **[Required] Engineering Fact-Check & Copyright Cleanup Gate**:
@@ -101,8 +112,8 @@ When the user provides only a topic without a reference video (e.g., *"Make a 4-
      - **Act 3 (35–40s, Real-Speed Payoff)**: `▶ REAL SPEED` continuous high-speed operation + counter progression + reset/reload/zoom-out finale
    - **Confirm key decisions once (concisely)**: (1) specific variant/mechanism type, (2) HUD language (default `en` English 5×7 bitmap; optional Unicode fallback if explicitly requested), (3) target duration/tempo (default `40.0s`, `BPM 90`), (4) key components/physical details to highlight. *(If the user delegates end-to-end execution, state optimal defaults and proceed immediately.)*
 2. **Scenario Sign-off & Scaffolding**:
-   ```powershell
-   python tools/init_project.py --slug <topic-slug> --title "<Title>" --mode topic --lang en --cycle-ms <MS> --stages "<S1,S2,S3,S4>"
+   ```bash
+   python3 scripts/init_project.py --slug <topic-slug> --title "<Title>" --mode topic --lang en --cycle-ms <MS> --unit MS --stages "<S1,S2,S3,S4>"
    ```
    Confirm `storyboard.md` (sequence timeline + kinematic coordinate contract + 3D anchor table) and `project.json` `kinematicContract.bounds` before implementation.
 
@@ -134,7 +145,7 @@ Never rely solely on LLM memory or jump straight from a topic prompt to 3D model
 1. Lock the **Coordinate Contract** before writing `*Model.js` or `timeline.js`:
    - Reference axes, min/max stroke bounds for every moving body (registered in `project.json` `kinematicContract.bounds`), minimum inner housing clearance (`>= 0.3`), rotation pivots and signs, causal event trigger coordinates, and object handoff flags.
 
-### [SOP B] Build 3D Cutaway Model & Pixel Shader (`_shared/engine/`)
+### [SOP B] Build 3D Cutaway Model & Pixel Shader (`core/engine/`)
 1. **Color Coding (`createStandardPalette(THREE)` standard)**:
    - **Static housing/frame**: Dark-to-mid steel blue-gray (`#4d5768`, `#768296`)
    - **Primary moving parts (piston, bolt, gears)**: Bright machined steel (`#b2becf`, `#eef4fa`)
@@ -157,27 +168,28 @@ Never rely solely on LLM memory or jump straight from a topic prompt to 3D model
 ### [SOP C] Deterministic Timeline, Pixel HUD & 8-Bit Audio
 1. **Pure Timeline Function & Math Consistency (`timeline.js`)**:
    - Implement `evaluateTimeline(t)` as a **pure function of time `t` (seconds)** with no external mutable state (seeded via `mulberry32`).
-   - **Auto-differentiated `SLOW-MO 1/N`**: Use `makeSlowMoBadge(t, evalSlowMoMs)` / `computeSlowMoDenom()` from `_shared/engine/cutawayUtils.js` (central finite difference, `dt=0.05`, rounded to 2 significant figures).
+   - **Auto-differentiated `SLOW-MO 1/N`**: Use unit-aware `makeSlowMoBadge(t, evalSlowMoFn, { unit: 'S'|'MS'|'US'|'NS' })` / `computeSlowMoDenom()` from `core/engine/cutawayUtils.js` (central finite difference, `dt=0.05`, rounded to 2 significant figures).
    - **1:1 period/speed alignment**: Match HUD period labels <-> `REAL SPEED` animation `rate` <-> audio SFX spacing (`1/rate`).
 2. **9:16 Vertical Camera Rules**:
    - `aspect = 270 / 480 = 0.5625`: full shot `Z ≈ 55–70`, close-up `Z ≈ 18–24`, ultra-close 3D oblique cut `Z ≈ 9–12`.
    - For fast-moving tracking shots, synchronize `camera.pos[0] = clamp(targetX, minX, maxX)` in real time.
-3. **Configurable Pixel HUD (`_shared/engine/hudCanvas.js` + `hudTheme.js`)**:
-   - Built-in 5×7 bitmap font for English/ASCII characters (zero external font dependencies).
-   - Use **`ConfigurableHUD`** (`_shared/engine/hudTheme.js`) + `project.json` `"ui"` block to choose a distinct UI preset per project (`minimal-kinetic`, `classic-boxed`, `blueprint-plate`, `thermal-telemetry`) and override slot positions, safe zones, or colors without duplicating HUD code. See [docs/ui-customization-guide.md](./docs/ui-customization-guide.md) and `tools/preview_ui_presets.py`.
-4. **8-Bit Soundtrack & Synced SFX (`_shared/audio/synth_core.py`)**:
+3. **Configurable Pixel HUD (`core/engine/hudCanvas.js` + `hudTheme.js`)**:
+   - Built-in 5×7 bitmap font (`FONT_5X7`) for English/ASCII characters (zero external font dependencies; verified per-frame by `scripts/verify_project.mjs`).
+   - Use **`ConfigurableHUD`** (`core/engine/hudTheme.js`) + `project.json` `"ui"` block to choose a distinct UI preset per project (`minimal-kinetic`, `classic-boxed`, `blueprint-plate`, `thermal-telemetry`) and override slot positions, safe zones, or colors without duplicating HUD code. See [docs/ui-customization-guide.md](./docs/ui-customization-guide.md) and `scripts/preview_ui_presets.py`.
+4. **8-Bit Soundtrack & Synced SFX (`core/audio/synth_core.py`)**:
    - Use `render_dark_synthwave_backing()` + topic-specific synced mechanical SFX + `master_limit_and_save_wav()` to output `44100Hz` 16-bit stereo WAV (target RMS `0.15–0.24`, no peak clipping).
 
 ### [SOP D] 4-Stage Automated Verification, High-Speed Batch Render & Anomaly QA
 0. **Stage 0 — Headless Integrity Check (Required, ~1s)**:
-   - Run `node scripts/verify_engine.mjs` -> checks `facts.json` (`adversarialReview.status === "PASS"`, cited claims, >=5 verified misconception traps), `project.json` stroke `bounds`, per-frame `NaN`, `ms` monotonicity, badge format, 3D anchor cross-checks, and `scripts/assertions.mjs` (`runCustomAssertions` is strictly required when `assertionsModule` is declared; never silently skipped).
+   - Run `node scripts/verify_engine.mjs` (or workspace npm scripts `npm run verify:all` and core regression suite `npm test`) -> checks `facts.json` (`adversarialReview.status === "PASS"`, cited claims, >=5 verified misconception traps), `project.json` `cycle.unit` & stroke `bounds` (missing keys fail loudly), per-frame `NaN`, `ms` monotonicity, badge format, `FONT_5X7` pure-ASCII glyph coverage, `titleBox` width overflow, `classic-boxed` tab width overflow, 3D anchor registration & 9:16 camera frustum visibility, and `scripts/assertions.mjs` (`runCustomAssertions` is strictly required when `assertionsModule` is declared; never silently skipped).
 1. **Stage 1 — Fast Preview, Diagnostic Sheet & Partial Clip Check (Required before full render)**:
-   - Run `python scripts/render_video.py --preview` and `--diag <t1,t2,...>` to visually inspect sheets with `t=XX.XXs` header bars (fails immediately on any JS error).
+   - Run `python3 scripts/render_video.py --preview` and `--diag <t1,t2,...>` to visually inspect sheets with `t=XX.XXs` header bars (fails immediately on any JS error).
    - To verify motion/audio sync on a short range:
-     `python scripts/render_video.py --start-sec 16.5 --end-sec 21.0 --out episodes/ep01-<slug>/assets/qa/clip_test.mp4`
-2. **Stage 2 — High-Speed RGBA Batch Full Render + Auto-QA (`1080×1920`, `30fps`)**:
-   - After running `generate_audio.py`, run `python scripts/render_video.py --with-qa` (standalone QA re-run: `--qa`).
+     `python3 scripts/render_video.py --start-sec 16.5 --end-sec 21.0 --out episodes/ep01-<slug>/assets/qa/clip_test.mp4`
+2. **Stage 2 — High-Speed RGBA Batch Full Render + Auto-QA (`1080×1920`, `30fps`) & Highlight GIF**:
+   - After running `generate_audio.py`, run `python3 scripts/render_video.py --with-qa` (standalone QA re-run: `--qa`).
    - Automated checks: (1) black frame detection (`luma < 2.2`), (2) `ffprobe` streams (`h264 1080x1920 30/1` + `aac 44100Hz 2ch` + duration match), (3) WAV peak clipping / mid-track silence (`>=0.6s`) / RMS scan, (4) automatic 1fps `qa_sheet_*.png` extraction.
+   - To export a pixel-crisp `270×480` animated highlight GIF for the repository README: `python3 scripts/render_video.py --gif` (customize clips via `--gif-segments "a-b,c-d,..."`).
 3. **Stage 3 — Full-Duration Visual Inspection & Logging (Required)**:
    - Inspect `qa_sheet_01_20.png` and `qa_sheet_21_40.png` for typos, overlaps, clipping, or tracking drift; verify **No-Text Readability**; record findings in `project.md` and `history.md`.
 
@@ -189,7 +201,8 @@ Never rely solely on LLM memory or jump straight from a topic prompt to 3D model
 
 ## 3. Environment & Common Rules
 
-- **Required runtimes**: Node.js (`three`), Python 3.10+ (`playwright`, `numpy`, `scipy`), `ffmpeg` / `ffprobe`
+- **Folder Naming Policy (Strict — No Leading Underscore)**: NEVER create or name any workspace, project, or temporary directory starting with an underscore (`_`). Use clean, standard lowercase names (e.g., `core/`, `scripts/`, `templates/`, `tmp-*`).
+- **Required runtimes**: Node.js (`three` installed once at workspace root via `npm install`), Python 3.10+ (`playwright`, `numpy`, `scipy`), `ffmpeg` / `ffprobe` (auto-discovered via `scripts/lib/runtime_env.py`, overridable via `FFMPEG_BIN`, `FFPROBE_BIN`, `PLAYWRIGHT_EXECUTABLE_PATH`)
 - **Timezone / date format**: `Asia/Seoul`, always use absolute `YYYY-MM-DD` dates
 - **Language Policy (English-Only Default)**: Write **all** project documentation (`AGENTS.md`, `README.md`, `project.md`, `storyboard.md`, `history.md`), code comments, docstrings, CLI/console output, error/assertion messages, Git commit messages, and HUD text (`"lang": "en"`) in **English**. Only use another HUD language if the user explicitly overrides it for a specific video.
 - **Parallel Workflow (`/swarm`) Ownership Guide** (avoid file conflicts):

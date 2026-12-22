@@ -1,0 +1,91 @@
+{
+  "slug": "hdd-read-write",
+  "title": "How HDD Read/Write Heads Work",
+  "mode": "topic",
+  "taxonomy": "continuous-flow",
+  "created": "2026-12-22",
+  "episode": "ep01-hdd-read-write",
+  "exportFile": "hdd-read-write.mp4",
+  "hudLanguage": "en",
+  "factsFile": "./facts.json",
+  "ui": {
+    "preset": "classic-boxed",
+    "palette": {
+      "accent": "#4be0ff",
+      "hot": "#ff9238",
+      "cold": "#4beeff",
+      "gold": "#ffd836"
+    },
+    "slots": {}
+  },
+  "video": {
+    "nativeWidth": 270,
+    "nativeHeight": 480,
+    "outputWidth": 1080,
+    "outputHeight": 1920,
+    "fps": 30,
+    "durationSec": 40.0
+  },
+  "cycle": {
+    "totalMs": 8.33,
+    "unit": "MS",
+    "totalLabel": "1 REV (8.33 MS)",
+    "stages": [
+      "SPIN",
+      "FLOAT",
+      "SEEK",
+      "READ",
+      "WRITE"
+    ]
+  },
+  "previewTimes": [
+    0.4,
+    2.2,
+    5.5,
+    11.5,
+    18.0,
+    24.5,
+    31.5,
+    36.0,
+    38.8
+  ],
+  "diagTimes": [
+    5.5,
+    11.5,
+    18.0,
+    24.5,
+    31.5,
+    33.2,
+    36.0,
+    38.8
+  ],
+  "kinematicContract": {
+    "modelModule": "./engine/src/hddReadWriteModel.js",
+    "modelClass": "HddReadWriteScene",
+    "timelineModule": "./engine/src/timeline.js",
+    "assertionsModule": "./scripts/assertions.mjs",
+    "minAnchors": 12,
+    "bounds": {
+      "armSweep": [
+        0.0,
+        1.0
+      ],
+      "airGapHeight": [
+        0.6,
+        1.0
+      ],
+      "writePulse": [
+        0.0,
+        1.0
+      ],
+      "readPulse": [
+        0.0,
+        1.0
+      ],
+      "seekActive": [
+        0.0,
+        1.0
+      ]
+    }
+  }
+}

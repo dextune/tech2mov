@@ -7,14 +7,14 @@
  *   + compressor-end thrust bearing (X=+2.35) + open central vertical gravity oil drain (X=-0.6)
  * - Bottom-Hinged Internal Wastegate: pivot (-8.2, +2.2, 0), +36 deg CCW swings flapper -X into downpipe
  */
-import * as THREE from '../node_modules/three/build/three.module.js';
+import * as THREE from '../../../../node_modules/three/build/three.module.js';
 import {
   AnchorRegistry,
   createCoilSpring,
   createCutawayTube,
   createStandardPalette,
   mulberry32,
-} from '../../../../_shared/engine/cutawayUtils.js';
+} from '../../../../core/engine/cutawayUtils.js';
 
 export const TURBO_GEOM = {
   shaftY: 0.0,

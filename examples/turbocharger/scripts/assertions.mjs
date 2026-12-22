@@ -1,9 +1,9 @@
 /**
  * Turbocharger v2.0 extreme kinematic & physics invariant assertions
- * Invoked strictly by tools/verify_project.mjs (export name: runCustomAssertions)
+ * Invoked strictly by scripts/verify_project.mjs (export name: runCustomAssertions)
  */
 import assert from 'node:assert/strict';
-import * as THREE from '../engine/node_modules/three/build/three.module.js';
+import * as THREE from '../../../node_modules/three/build/three.module.js';
 import { TURBO_GEOM } from '../engine/src/turbochargerModel.js';
 
 export function runCustomAssertions({ evaluateTimeline, subject, checkState }) {

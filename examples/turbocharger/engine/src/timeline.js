@@ -12,7 +12,7 @@ import {
   makeSlowMoBadge,
   seg,
   smooth,
-} from '../../../../_shared/engine/cutawayUtils.js';
+} from '../../../../core/engine/cutawayUtils.js';
 
 export const TIMELINE_META = {
   durationSec: 40.0,

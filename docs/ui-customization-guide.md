@@ -1,7 +1,7 @@
 # HUD & UI Customization Guide (`docs/ui-customization-guide.md`)
 
 Every video in `tech2mov` renders at a native **`270×480`** pixel grid (upscaled `4×` nearest-neighbor to `1080×1920`).  
-Instead of hardcoding UI positions and boxes inside each project, you can switch visual themes, reposition any slot, or recolor callouts declaratively using **`_shared/engine/hudTheme.js`** and your project's **`project.json` `"ui"`** block.
+Instead of hardcoding UI positions and boxes inside each project, you can switch visual themes, reposition any slot, or recolor callouts declaratively using **`core/engine/hudTheme.js`** and your project's **`project.json` `"ui"`** block.
 
 ---
 
@@ -26,20 +26,20 @@ x=0                             x=270
 
 ---
 
-## 2. Built-in UI Presets (`_shared/engine/hudTheme.js`)
+## 2. Built-in UI Presets (`core/engine/hudTheme.js`)
 
 | Preset | Visual Personality | Best For |
 | :--- | :--- | :--- |
 | **`minimal-kinetic`** *(default)* | Zero heavy boxes, floating kinetic titles + zone accent rule, colored elbow-leader pointers, vertical left/right edge-tick meters, slim bottom progress rail | Modern Shorts feed standout; puts maximum focus on 3D cutaway art |
-| **`classic-boxed`** | Dark-navy bordered panels (`hudCanvas.js` original style) + 5-tab progress bar | Classic retro 8-bit tactical/industrial HUD |
+| **`classic-boxed`** | Dark-navy bordered panels (`hudCanvas.js`, fully respects `ui.palette` overrides) + 5-tab progress bar | Classic retro 8-bit tactical/industrial HUD |
 | **`blueprint-plate`** | Solid drafting top/bottom editorial bands separated from the 3D stage + drafting tags (`SEC A-A`, `FIG.01`) | Museum cutaway plate / technical manual feel |
-| **`thermal-telemetry`** | High-contrast hot/cold dual live horizontal bars + ultra-minimal dot pointers | Thermal, hydraulic, or continuous-flow energy comparison topics |
+| **`thermal-telemetry`** | Declarative dual live horizontal telemetry bars (`slots.bottomBar.left`/`right`, auto-falls back to `ms / totalLabel` when fields are absent) + ultra-minimal dot pointers | Thermal, hydraulic, or continuous-flow dual-metric comparisons |
 
 ### Compare All 4 Presets in One Shot (~3 seconds)
 ```bash
-python3 tools/preview_ui_presets.py --project examples/turbocharger --time 19.5
+python3 scripts/preview_ui_presets.py --project examples/turbocharger --time 19.5
 # Add --debug-ui to overlay safe-zone & Y-coordinate ruler:
-python3 tools/preview_ui_presets.py --project examples/turbocharger --time 33.2 --debug-ui
+python3 scripts/preview_ui_presets.py --project examples/turbocharger --time 33.2 --debug-ui
 ```
 This outputs `episodes/ep01-<slug>/assets/preview/ui_presets_sheet.png` showing all 4 presets side-by-side at the exact same timestamp.
 
@@ -130,22 +130,24 @@ Every override inside `project.json`'s `"ui"` object is deep-merged on top of th
 - **Switch callout shape**: set `slots.callouts.style` to `"boxed"` | `"elbow"` | `"minimal-dot"`
 - **Switch bottom widget**: set `slots.bottomBar.style` to `"tabs"` | `"rail"` | `"band"` | `"dual-bar"`
 - **Switch top status badge**: set `slots.speedBadge.style` to `"boxed"` | `"bare"` | `"pill"`
+- **Configure dual telemetry bars (`thermal-telemetry`)**: set `slots.bottomBar.left` and `slots.bottomBar.right` (`{ label, field, minVal, maxVal, rawMin, rawMax, unit, decimals }`); if `mech` does not expose those numeric fields, `hudTheme.js` automatically falls back to the standard time/total bar instead of showing stale metrics.
 - **Live runtime swap in JS/DevTools**: call `window.setUiConfig({ preset: 'blueprint-plate', slots: { title: { y: 32 } } })` followed by `window.renderAtTime(t)`.
 
 ---
 
 ## 4. Scaffolding a New Project with a Chosen UI Preset
 
-Pass `--ui-preset` to `tools/init_project.py`:
+Pass `--ui-preset` to `scripts/init_project.py`:
 
 ```bash
-python3 tools/init_project.py \
+python3 scripts/init_project.py \
   --slug wankel-engine \
   --title "How Wankel Rotary Engines Work" \
   --mode topic \
   --taxonomy discrete-cycle \
   --ui-preset blueprint-plate \
   --cycle-ms 30 \
+  --unit MS \
   --stages "INTAKE,COMPRESS,IGNITE,EXHAUST"
 ```
 
@@ -153,9 +155,9 @@ python3 tools/init_project.py \
 
 ## 5. When to Write a Project-Local Custom HUD Module
 
-Use `_shared/engine/hudTheme.js` for 90% of projects. Only create a project-local HUD module (like `examples/turbocharger/engine/src/turboHud.js`) when a topic needs a **bespoke scientific instrument** such as:
+Use `core/engine/hudTheme.js` for 90% of projects. Only create a project-local HUD module when a topic needs a **bespoke scientific instrument** such as:
 - A live multi-channel oscilloscope / strip chart (`BeatChart`)
 - Custom sectional schematic pictograms (`SectionPlate`)
 - A dedicated dial/gauge geometry tied to domain physics
 
-Even then, keep `_shared/engine/hudCanvas.js` as your 5×7 pure-ASCII bitmap text engine so pixel rendering stays crisp and zero-dependency.
+Even then, keep `core/engine/hudCanvas.js` as your 5×7 pure-ASCII bitmap text engine so pixel rendering stays crisp and zero-dependency.

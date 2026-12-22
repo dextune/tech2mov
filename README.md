@@ -1,130 +1,258 @@
-# Tech2Mov (`tech2mov`)
+<h1 align="center">Tech2Mov</h1>
 
-Code-driven **8-bit 3D cutaway pixel engineering Shorts** (`1080×1920`, `30fps`, `40.0s`) framework and project collection.
+<p align="center">
+  <strong>Code-driven 8-bit 3D cutaway engineering &amp; technology Shorts, reproducible from source.</strong>
+</p>
 
-Everything is reproducible from code: Three.js WebGL2 (`270×480` native render -> `4×` nearest-neighbor upscale), ordered Bayer 4×4 dithering, 1px depth outline, pixel bloom, built-in 5×7 English bitmap HUD (with optional Unicode dot fallback), Python (`numpy`/`scipy`) 8-bit dark synthwave BGM and mechanical SFX synthesis, and Playwright/FFmpeg automated QA.
+<p align="center">
+  <img src="https://img.shields.io/badge/Format-1080%C3%971920%209%3A16%2030fps-38c8e8?style=flat-square&labelColor=0d1420" alt="1080x1920 9:16 30fps">
+  <img src="https://img.shields.io/badge/Native%20Grid-270%C3%97480%204%C3%97%20Pixel-ff8838?style=flat-square&labelColor=0d1420" alt="270x480 4x Pixel">
+  <img src="https://img.shields.io/badge/Engine-Three.js%20WebGL2-58b4ff?style=flat-square&labelColor=0d1420" alt="Three.js WebGL2">
+  <img src="https://img.shields.io/badge/HUD-4%20Declarative%20Presets-ffd836?style=flat-square&labelColor=0d1420" alt="4 Declarative HUD Presets">
+  <img src="https://img.shields.io/badge/Audio-8--Bit%20Synthwave%20DSP-7ff0cc?style=flat-square&labelColor=0d1420" alt="8-Bit Synthwave DSP">
+  <img src="https://img.shields.io/badge/Tests-16%20Automated%20Checks-48d888?style=flat-square&labelColor=0d1420" alt="16 Automated Checks">
+</p>
 
-- **Production Standards & Agent SOP**: [AGENTS.md](./AGENTS.md)
-- **HUD & UI Customization Guide**: [docs/ui-customization-guide.md](./docs/ui-customization-guide.md)
-
----
-
-## Completed Example (`examples/`)
-
-| Example | Topic & Operating Spec | Final Video (`MP4`) | Artifacts & Logs |
-| :--- | :--- | :--- | :--- |
-| **`turbocharger`** | **How Turbochargers Work (3D Cutaway v2.1)**<br>`150,000 RPM` (`2,500 rev/s`, `2.00 MS / 5 REVS`) · `EXHAUST · TURBINE · SHAFT · COMP · BOOST` · Minimalist Kinetic UI | [turbocharger.mp4](./examples/turbocharger/exports/turbocharger.mp4) (`20.86 MB`) | [research](./examples/turbocharger/research.md) · [facts](./examples/turbocharger/facts.json) · [storyboard](./examples/turbocharger/storyboard.md) · [project](./examples/turbocharger/project.md) · [history](./examples/turbocharger/history.md) |
-
-> Each example folder stores the complete reproducible bundle: final MP4, 3D model/timeline/HUD code, primary-source research, adversarial fact-check contract (`facts.json`), storyboard, debug/QA history log, preview sheets, diagnostic sheets, and 1fps full-duration QA sheets.
-
----
-
-## Preview Sheet Gallery
-
-### How Turbochargers Work (`examples/turbocharger`)
-![turbocharger preview](./examples/turbocharger/episodes/ep01-turbocharger/assets/preview/preview_sheet.png)
-
-### 4-Way UI Preset Comparison (`examples/turbocharger`)
-![ui presets comparison](./examples/turbocharger/episodes/ep01-turbocharger/assets/preview/ui_presets_sheet.png)
+<p align="center">
+  <a href="#featured-shorts">Featured Shorts</a> ·
+  <a href="#ui-preset-showcase">UI Presets</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#developer-inspection-mode">Inspection Mode</a> ·
+  <a href="#build-a-new-short">Build a New Short</a> ·
+  <a href="#architecture">Architecture</a>
+</p>
 
 ---
 
-## Workspace Architecture
+## Overview
 
-```text
-tech2mov/
-├── AGENTS.md                              # Dual-mode SOP and production/QA master guide
-├── README.md                              # Project overview, showcase, setup, and CLI guide
-├── requirements.txt                       # Python dependencies (playwright, numpy, scipy)
-├── _shared/                               # Shared rendering, kinematics, HUD, and audio core
-│   ├── engine/
-│   │   ├── pixelShader.js                 # 270x480 Bayer 4x4 dithering + 1px depth outline + pixel bloom
-│   │   ├── hudCanvas.js                   # Built-in 5x7 English bitmap + Unicode dot fallback + dynamic N-stage bar HUD
-│   │   └── cutawayUtils.js                # +Z open tube, coil spring, mulberry32, SLOW-MO auto-derivative, anchor registry
-│   └── audio/
-│       └── synth_core.py                  # 44.1kHz BPM 90 dark synthwave BGM, mechanical SFX DSP core & limiter
-├── tools/                                 # Shared workspace pipeline CLI tools
-│   ├── analyze_reference.py               # [Mode A] Reference video analyzer (pixel scale, scene cuts, BPM, transients)
-│   ├── init_project.py                    # [Mode A & B] One-click new project scaffolding generator
-│   ├── verify_project.mjs                 # Generic headless verifier driven by project.json contracts
-│   └── render_pipeline.py                 # High-speed batch render, partial clip, anomaly detection (black/silent), auto-QA
-├── _templates/                            # Standard templates for new project manifests, storyboards, and history
-│   ├── project.json
-│   ├── project.md
-│   ├── storyboard.md
-│   └── history.md
-├── examples/                              # Complete reference example bundles (MP4 + source + research + logs + QA sheets)
-│   └── turbocharger/                      # Single-scroll exhaust turbocharger (v2.1, Gate 2 PASS, Minimalist Kinetic UI)
-└── projects/                              # Active workspace folder for new topic projects
+**Tech2Mov** is a deterministic, code-driven production framework for **8-bit 3D cutaway engineering & technology Shorts** (`1080×1920`, `30fps`, `40.0s`). Every frame, callout, waveform, and QA sheet is generated directly from versioned code—no manual video editors or raster assets required.
+
+Each project renders natively at **`270×480`** on Three.js WebGL2 (upscaled `4×` nearest-neighbor) with **ordered Bayer 4×4 dithering**, **depth + coplanar color 1px outlines**, **pixel bloom**, a **zero-dependency 5×7 bitmap HUD (`4` declarative presets)**, **Python (`numpy`/`scipy`) 8-bit dark synthwave BGM + synced mechanical SFX**, and a **mandatory Gate 1–3 research & adversarial fact-check pipeline** backed by headless kinematic, glyph, overflow, and 3D frustum verification.
+
+---
+
+## Featured Shorts
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="examples/turbocharger/exports/turbocharger.mp4">
+        <img src="examples/turbocharger/exports/turbocharger.gif" alt="Tech2Mov — How Turbochargers Work (150,000 RPM 3D Cutaway)" width="270">
+      </a><br><br>
+      <strong>How Turbochargers Work (v2.1)</strong><br>
+      <code>150,000 RPM</code> · <code>2.00 MS / 5 REVS</code> · <code>minimal-kinetic</code> UI<br>
+      <a href="examples/turbocharger/exports/turbocharger.gif">Animated GIF</a> · <a href="examples/turbocharger/exports/turbocharger.mp4">1080×1920 MP4 (20.9 MB)</a><br>
+      <a href="examples/turbocharger/research.md">Research</a> · <a href="examples/turbocharger/facts.json">Facts (PASS)</a> · <a href="examples/turbocharger/storyboard.md">Storyboard</a> · <a href="examples/turbocharger/history.md">History</a>
+    </td>
+    <td align="center" width="50%">
+      <a href="projects/hdd-read-write/exports/hdd-read-write.mp4">
+        <img src="projects/hdd-read-write/exports/hdd-read-write.gif" alt="Tech2Mov — HDD Read/Write Head (7,200 RPM PMR Air-Bearing Cutaway)" width="270">
+      </a><br><br>
+      <strong>HDD Read/Write Head (v1.0)</strong><br>
+      <code>7,200 RPM</code> · <code>8.33 MS / REV</code> · <code>classic-boxed</code> UI<br>
+      <a href="projects/hdd-read-write/exports/hdd-read-write.gif">Animated GIF</a> · <a href="projects/hdd-read-write/exports/hdd-read-write.mp4">1080×1920 MP4 (7.5 MB)</a><br>
+      <a href="projects/hdd-read-write/research.md">Research</a> · <a href="projects/hdd-read-write/facts.json">Facts (PASS)</a> · <a href="projects/hdd-read-write/storyboard.md">Storyboard</a> · <a href="projects/hdd-read-write/history.md">History</a>
+    </td>
+  </tr>
+</table>
+
+> Every project bundle is self-contained: final `MP4` & highlight `GIF`, 3D cutaway & pure timeline code, primary-source `research.md`, machine-checked `facts.json`, `storyboard.md`, versioned `history.md`, preview/diagnostic sheets, and 1fps full-duration QA sheets.
+
+---
+
+## UI Preset Showcase
+
+Switch a video's entire visual layout declaratively via `project.json` (`"ui"`) or compare all 4 built-in presets side-by-side at any timestamp with `scripts/preview_ui_presets.py`:
+
+<p align="center">
+  <img src="examples/turbocharger/episodes/ep01-turbocharger/assets/preview/ui_presets_sheet.png" alt="4-Way HUD Preset Comparison on Turbocharger" width="100%">
+</p>
+
+```bash
+python3 scripts/preview_ui_presets.py --project examples/turbocharger --time 19.5
+python3 scripts/preview_ui_presets.py --project projects/hdd-read-write --time 18.0 --debug-ui
 ```
 
+See the [UI Customization Guide](docs/ui-customization-guide.md) for safe zones, slot overrides, palette theming, and declarative dual-bar telemetry fallback.
+
 ---
 
-## Environment Setup (Reproduction Guide)
+## Quick Start
 
-### Required Runtimes
-- **Node.js 18+** (for `three`)
-- **Python 3.10+**
-- **FFmpeg / FFprobe** (available in `PATH`)
+### 1. Install Dependencies
 
-### Installation Commands
-```powershell
-# 1) Install Python dependencies and Playwright Chromium
+Requires **Node.js 18+**, **Python 3.10+**, and **FFmpeg / FFprobe** (auto-discovered via `scripts/lib/runtime_env.py` or `PATH`).
+
+```bash
+# Install Python dependencies and Playwright Chromium
 pip install -r requirements.txt
 playwright install chromium
 
-# 2) Install Three.js inside the target project's engine/ folder
-cd examples/turbocharger/engine
+# Install shared Three.js once at the workspace root
 npm install
 ```
 
-> On Windows/Linux, `tools/init_project.py` automatically links existing `examples/turbocharger/engine/node_modules` via Junction/symlink to skip redundant installs.
+### 2. Run Automated Tests & Verify All Projects
+
+```bash
+# Run core engine, verifier contract, scaffolding & audio DSP unit tests (~1.1s)
+npm test
+
+# Run full-frame headless verification across all completed projects (~1s)
+npm run verify:all
+```
+
+### 3. Live Interactive Preview in Browser
+
+Serve the workspace root over HTTP and open any project's `engine/index.html`:
+
+```bash
+python3 -m http.server 8080
+```
+
+- [Turbocharger (`minimal-kinetic`)](http://localhost:8080/examples/turbocharger/engine/index.html?preview=1)
+- [HDD Read/Write Head (`classic-boxed`)](http://localhost:8080/projects/hdd-read-write/engine/index.html?preview=1)
 
 ---
 
-## Two Project Entry Modes
+## Developer Inspection Mode
 
-### Mode A — Reference-Driven (`Reference-Driven`)
-Automatically analyze resolution/pixel scale, scene transition sheets, audio BPM/frequency bands/transient timings from a reference video, then fact-check engineering accuracy before building.
-```powershell
-python tools/init_project.py --slug <topic-slug> --title "<Title>" --mode reference --ref-video <reference.mp4>
-```
+Append URL query parameters to any project's `engine/index.html` for zero-edit visual QA and layout calibration:
 
-### Mode B — Topic Co-Design (`Topic Co-Design`)
-Agree on physical single-cycle duration, 4–6 stage breakdown, 3-act structure, and HUD language (default: `en`) in `storyboard.md` before scaffolding and implementation.
-```powershell
-python tools/init_project.py --slug <topic-slug> --title "<Title>" --mode topic --lang en --cycle-ms 20 --stages "INTAKE,COMPRESS,IGNITE,EXHAUST"
-```
+| Query Parameter | Function |
+| :--- | :--- |
+| `?preview=1` | Play the full `40.0s` animation loop in real time |
+| `?t=19.5` | Freeze deterministically at an exact timestamp (`t` in seconds) |
+| `?preset=<name>` | Live-swap HUD preset (`classic-boxed`, `minimal-kinetic`, `blueprint-plate`, `thermal-telemetry`) |
+| `?debugUi=1` | Overlay magenta `safeZone` boundary box and `40px` vertical coordinate ruler |
 
 ---
 
-## Standard Dev, Verify & Render CLI
+## Build a New Short
 
-```powershell
-# 0) Headless full-frame, stroke contract, 3D anchor & extreme kinematic assertions (~1s)
-node projects/<topic-slug>/scripts/verify_engine.mjs
+All new video outputs live under **`projects/<topic-slug>/`** (while `examples/` archives reference showcases).
 
-# 1) Synthesize 8-bit synthwave BGM + synced mechanical SFX (.wav)
-python projects/<topic-slug>/scripts/generate_audio.py --out projects/<topic-slug>/episodes/ep01-<topic-slug>/assets/soundtrack.wav
+### 1. Pre-Production Gates (`SOP 0.5`, Mandatory Before Coding)
+1. **Gate 1 (`research.md` + `facts.json`)**: Verify real operating speeds, clearances, flow/rotation vectors, machine taxonomy (`discrete-cycle` | `continuous-flow` | `transient-event`), and document at least 5 engineering misconception traps with primary sources.
+2. **Gate 2 (Independent Adversarial Review)**: Have an independent reviewer audit `research.md`, `facts.json`, and `storyboard.md` until `adversarialReview.status === "PASS"`.
+3. **Gate 3 (`storyboard.md`)**: Lock the coordinate contract, 3D anchor registry table, and Shot-by-Shot Composition Sheet (frame fill, safe zones, callout budget, and No-Text Causal Proof).
 
-# 2) Fast preview with timestamp headers / causal diagnostic sheet / partial clip check
-python projects/<topic-slug>/scripts/render_video.py --preview
-python projects/<topic-slug>/scripts/render_video.py --diag 4.8,8.6,18.5,24.1,30.5,36.0
-python projects/<topic-slug>/scripts/render_video.py --start-sec 16.5 --end-sec 21.0 --out clip_check.mp4
+### 2. Scaffold a Project (Mode A or Mode B)
 
-# 3) High-speed batch full render (1080x1920 30fps) + auto-QA (ffprobe / black & silence scan / 1fps QA sheets)
-python projects/<topic-slug>/scripts/render_video.py --with-qa
+```bash
+# Mode B — Topic Co-Design (taxonomy- & unit-aware starter)
+python3 scripts/init_project.py \
+  --slug wankel-engine \
+  --title "How a Wankel Rotary Engine Works" \
+  --mode topic \
+  --taxonomy discrete-cycle \
+  --ui-preset blueprint-plate \
+  --unit MS \
+  --cycle-ms 20 \
+  --stages "INTAKE,COMPRESS,IGNITE,EXHAUST"
+
+# Mode A — Reference-Driven (auto-analyzes pixel scale, cuts, BPM & transients)
+python3 scripts/init_project.py \
+  --slug mechanical-watch \
+  --title "How Mechanical Watches Work" \
+  --mode reference \
+  --ref-video /path/to/reference.mp4
 ```
 
-> Uncompressed `.wav` files are excluded via `.gitignore` to keep repo size small and can be regenerated identically with `generate_audio.py`.
+### 3. Verify, Synthesize Audio, Render & Export GIF
+
+```bash
+# Stage 0 — Headless contract check (facts, bounds, FONT_5X7, overflow, 3D frustum & assertions)
+node projects/<slug>/scripts/verify_engine.mjs
+
+# Audio — Synthesize 44.1kHz stereo 8-bit dark synthwave BGM + synced mechanical SFX
+python3 projects/<slug>/scripts/generate_audio.py \
+  --out projects/<slug>/episodes/ep01-<slug>/assets/soundtrack.wav
+
+# Stage 1 — Preview sheet, causal diagnostic sheet & partial clip check
+python3 projects/<slug>/scripts/render_video.py --preview
+python3 projects/<slug>/scripts/render_video.py --diag 4.8,11.5,19.5,33.2,36.0
+python3 projects/<slug>/scripts/render_video.py --start-sec 16.5 --end-sec 21.0 --out clip_check.mp4
+
+# Stage 2 — High-speed RGBA batch render (1080x1920 30fps) + automated QA (ffprobe/WAV/1fps sheets)
+python3 projects/<slug>/scripts/render_video.py --with-qa
+
+# Showcase — Export pixel-crisp 270x480 animated highlight GIF for README
+python3 projects/<slug>/scripts/render_video.py --gif
+```
+
+> Uncompressed `.wav` files are excluded via `.gitignore` and can be reproduced identically via `generate_audio.py`.
 
 ---
 
-## Future Pipeline Roadmap (`No-Text Readability`)
+## Architecture
 
-All three completed projects pass kinematic, stream, and QA checks. The following improvements are tracked so contact actions read immediately even without text:
+```mermaid
+flowchart TD
+  R["Gate 1-3 Docs<br/>research.md + facts.json + storyboard.md"] --> V["Stage 0 Headless Verifier<br/>scripts/verify_project.mjs"]
+  M["Project Manifest<br/>project.json"] --> V
+  M --> H["Browser Engine Host<br/>engine/index.html"]
 
-1. **Normal + Color 1px edge outline shader extension (`_shared/engine/pixelShader.js`)**: Complement depth-only outlines where coplanar parts touch (brass teeth <-> ruby jewel, cam lobe <-> tappet, connecting rod <-> crankpin).
-2. **Foreground occlusion cleanup & cut-cap contrast**: Cut away or reposition non-essential foreground structures (e.g., front crank web, upper balance wheel spokes) to keep key contact points unobstructed.
-3. **Active spotlight & streamline fluid particles**: Highlight only active components/contact faces, dim inactive background structures, and confine intake/compression/power/exhaust particles to internal streamline paths (`Z < 0`).
-4. **English-only repository standard**: Keep all future documentation, comments, logs, CLI output, and default HUDs in English.
+  T["Pure Timeline Function<br/>timeline.js + cutawayUtils.js"] --> V
+  T --> H
+  MOD["3D Cutaway Assembly<br/>*Model.js + AnchorRegistry"] --> V
+  MOD --> H
+
+  H --> SH["PixelPostPipeline<br/>core/engine/pixelShader.js"]
+  H --> HUD["ConfigurableHUD + FONT_5X7<br/>hudTheme.js + hudCanvas.js"]
+
+  SH --> REN["RGBA Batch Renderer &amp; Auto-QA<br/>scripts/render_pipeline.py"]
+  HUD --> REN
+  AUD["8-Bit Synthwave &amp; SFX DSP<br/>core/audio/synth_core.py"] --> REN
+  ENV["Zero-Config Runtime Discovery<br/>scripts/lib/runtime_env.py"] --> REN
+
+  REN --> OUT["Deliverables<br/>1080x1920 MP4 · Highlight GIF · 1fps QA Sheets"]
+```
+
+### Core Components
+
+| Component | Responsibility |
+| :--- | :--- |
+| [Pixel Shader](core/engine/pixelShader.js) | Native `270×480` WebGL2 post-process: depth + coplanar color 1px outlines, warm/luma pixel bloom, vignette, and ordered Bayer 4×4 quantization. |
+| [Bitmap HUD](core/engine/hudCanvas.js) | Built-in `FONT_5X7` pure-ASCII bitmap renderer (zero external fonts), Unicode dot fallback, and palette-aware classic panels. |
+| [HUD Theme Engine](core/engine/hudTheme.js) | 4 declarative presets (`minimal-kinetic`, `classic-boxed`, `blueprint-plate`, `thermal-telemetry`), safe zones, per-slot overrides, graceful dual-bar telemetry fallback, and `?debugUi=1` grid. |
+| [Cutaway & Math Core](core/engine/cutawayUtils.js) | `+Z`-open cutaway tubes, coil springs, `mulberry32` deterministic PRNG, camera keyframe interpolation, `AnchorRegistry`, and unit-aware `SLOW-MO` auto-derivative (`S | MS | US | NS`). |
+| [Audio DSP Core](core/audio/synth_core.py) | `44.1kHz` BPM 90 dark synthwave backing, mechanical SFX synthesizers, equal-power stereo panning, and master `tanh` soft limiter. |
+| [Runtime Environment](scripts/lib/runtime_env.py) | Single source of truth for workspace paths, local HTTP server, and zero-config FFmpeg / FFprobe / Playwright Chromium auto-discovery. |
+| [Headless Verifier](scripts/verify_project.mjs) | Enforces `facts.json` Gate 1–2 `PASS`, `cycle.unit`, non-missing `bounds`, monotonicity, `FONT_5X7` glyph coverage, tab/title overflow, 3D camera frustum visibility, and custom `assertions.mjs`. |
+| [Batch Render & QA](scripts/render_pipeline.py) | 24-frame RGBA batch capture, partial clip extraction, preview/diagnostic sheets, `ffprobe` stream validation, WAV silence/clipping scan, 1fps QA sheets, and `--gif` highlight export. |
+| [Regression Test Suite](tests/) | Automated Node & Python unit/contract tests (`npm test`) covering `cutawayUtils`, `FONT_5X7`, `hudTheme`, `verify_project.mjs` failure contracts, `init_project.py`, `runtime_env.py`, and `synth_core.py`. |
+
+### Workspace Layout
+
+```text
+tech2mov/
+├── AGENTS.md                       # Master production SOP, Gate 1-3 workflow & naming rules
+├── README.md                       # Showcase, quick start, CLI & architecture overview
+├── package.json                    # Shared workspace-root three.js + npm test / verify scripts
+├── requirements.txt                # Python dependencies (playwright, numpy, scipy)
+├── core/
+│   ├── engine/                     # pixelShader.js, hudCanvas.js, hudTheme.js, cutawayUtils.js
+│   └── audio/                      # synth_core.py
+├── scripts/
+│   ├── lib/                        # runtime_env.py
+│   ├── analyze_reference.py        # Mode A reference analyzer
+│   ├── init_project.py             # Mode A/B taxonomy- & unit-aware project scaffolder
+│   ├── preview_ui_presets.py       # 4-way HUD preset comparison sheet generator
+│   ├── verify_project.mjs          # Universal Stage 0 headless contract verifier
+│   └── render_pipeline.py          # RGBA batch renderer, Auto-QA & --gif highlight exporter
+├── tests/                          # core.test.mjs, verify_project.test.mjs, test_pipeline.py
+├── templates/                      # project.json, research.md, facts.json, project.md, storyboard.md, history.md
+├── docs/
+│   ├── architecture.md             # Deep-dive layered architecture & module contracts
+│   └── ui-customization-guide.md   # Declarative HUD presets, safe zones & slot customization
+├── examples/                       # Reference showcase archive (turbocharger/)
+└── projects/                       # Active topic projects & deliverables (hdd-read-write/)
+```
+
+### Authoring & Architecture Guides
+
+- [Production SOP & Agent Playbook (`AGENTS.md`)](AGENTS.md) — Dual-mode entry (Mode A/B), Gate 1–3 research & adversarial fact-check protocol, coordinate contracts, 4-stage QA, and strict no-leading-underscore folder naming rule.
+- [System Architecture Guide (`docs/architecture.md`)](docs/architecture.md) — Layered module dependency rules, pure timeline contracts, WebGL2 post-processing passes, verifier invariants, and regression test strategy.
+- [HUD & UI Customization Guide (`docs/ui-customization-guide.md`)](docs/ui-customization-guide.md) — Safe zones, 4 built-in presets, `project.json` `"ui"` schema, declarative telemetry bars, and `?debugUi=1` visual calibration.

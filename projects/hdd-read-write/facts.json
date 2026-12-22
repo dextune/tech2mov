@@ -1,0 +1,97 @@
+{
+  "slug": "hdd-read-write",
+  "taxonomy": "continuous-flow",
+  "variant": "7,200 RPM desktop PMR hard disk drive with VCM rotary actuator, hydrodynamic air-bearing slider (~5-10 nm fly height), separate TMR read sensor, and inductive write coil/pole over Soft Magnetic Underlayer (SUL)",
+  "claims": [
+    {
+      "id": "C1",
+      "statement": "A 7,200 RPM spindle motor spins at 120 revolutions per second, yielding 8.33 ms per full revolution (4.17 ms average random rotational latency)",
+      "value": 8.33,
+      "unit": "MS per revolution",
+      "source": "https://www.tamu.edu/ (HDD Air Bearing & 7,200 RPM Spindle Spec)"
+    },
+    {
+      "id": "C2",
+      "statement": "The air-bearing slider flies 2-10 nm above the spinning platter on a hydrodynamic cushion of air without physical contact",
+      "value": 8,
+      "unit": "nm typical flying height",
+      "source": "https://www.ntu.edu.tw/ (Tribology & Air Bearing Slider Engineering)"
+    },
+    {
+      "id": "C3",
+      "statement": "A Voice Coil Motor (VCM) pivots the actuator arm radially (+/-10.3 deg around 300 deg coil center) using Lorentz force between a copper coil and permanent magnets",
+      "value": 1,
+      "unit": "rotary VCM actuator",
+      "source": "https://www.vishay.com/ (HDD VCM Servo Actuator Mechanics)"
+    },
+    {
+      "id": "C4",
+      "statement": "Perpendicular Magnetic Recording (PMR) aligns magnetic domains vertically (N/S) and uses a Soft Magnetic Underlayer (SUL) to mirror inductive write flux",
+      "value": 2,
+      "unit": "active film layers (Hard + SUL)",
+      "source": "https://www.ieee.org/ and https://www.westerndigital.com/ (PMR Overview)"
+    },
+    {
+      "id": "C5",
+      "statement": "Reading uses a separate upstream TMR (Tunneling Magnetoresistive) quantum-tunneling MTJ sensor; writing uses a downstream trailing-edge inductive coil/pole",
+      "value": 2,
+      "unit": "separate read/write transducers",
+      "source": "https://www.dataclinic.co.uk/ (TMR & GMR Read Head Engineering)"
+    }
+  ],
+  "rotationPolicy": {
+    "axis": "+Z (platter rotates CW viewed from +Z: d(platterAngle)/dt < 0)",
+    "coupledBodies": ["platter", "spindleHub", "dataTracks"],
+    "signRule": "Platter spins CW (d(platterAngle)/dt < 0). Stage B is a slider-local side elevation viewed from right of the arm facing platter center (leading tip=+X, trailing pivot=-X), mapping CW tip->pivot platter motion and entrained air right-to-left (+X -> -X)."
+  },
+  "realSpeedHonesty": {
+    "physicalFrequencyHz": 120.0,
+    "videoFps": 30,
+    "isAliased": true,
+    "visualStrategy": "High-speed strobe platter with translucent blur ring and pure-ASCII 7200 RPM STROBE badge (mode: REAL); nano cross-section explicitly labeled NOT TO SCALE"
+  },
+  "misconceptionsChecked": [
+    {
+      "id": "M1",
+      "trap": "Assuming the HDD head physically touches the platter like a record needle",
+      "mitigation": "Show unmistakable glowing hydrodynamic air cushion (5-10 NM AIR GAP) with zero contact; assert gap > 0 in assertions.mjs",
+      "verified": true
+    },
+    {
+      "id": "M2",
+      "trap": "Showing one coil doing both reading and writing",
+      "mitigation": "Model separate upstream TMR READ (+X, 36.2) and downstream trailing-edge WRITE COIL (-X, 34.8) on the slider; disclose exaggerated spacing",
+      "verified": true
+    },
+    {
+      "id": "M3",
+      "trap": "Showing flat longitudinal magnets or omitting the Soft Magnetic Underlayer (SUL)",
+      "mitigation": "Show vertical PMR N/S domain pillars and glowing write flux looping down through the SUL mirror",
+      "verified": true
+    },
+    {
+      "id": "M4",
+      "trap": "Treating one magnetic pillar as literal raw unencoded bit",
+      "mitigation": "Label FLUX N/S transitions in nano view and document PRML/RLL flux-transition encoding in research.md",
+      "verified": true
+    },
+    {
+      "id": "M5",
+      "trap": "Assuming actuator arm is driven by a stepper motor",
+      "mitigation": "Model visible copper Voice Coil Motor (VCM) inside permanent magnet yoke at arm rear",
+      "verified": true
+    },
+    {
+      "id": "M6",
+      "trap": "Unlabeled exaggerated nanometer fly height or un-aliased 7200 RPM claim",
+      "mitigation": "Stamp NOT TO SCALE on nano cross-section shots (3, 5, 6) and pure-ASCII 7200 RPM STROBE badge in Act 3",
+      "verified": true
+    }
+  ],
+  "adversarialReview": {
+    "status": "PASS",
+    "reviewer": "Adversarial Fact-Checker (research subagent)",
+    "checkedAt": "2026-12-22 13:32 (KST)",
+    "notes": "Round 1 BLOCKED (H1-H3, M1-M3). Round 2 re-audit PASS: slider-local +X->-X contract, trailing-edge TMR/Write order, centered 300-deg VCM yoke, parented arm anchors, pure-ASCII copy verified."
+  }
+}

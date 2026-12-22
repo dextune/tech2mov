@@ -1,0 +1,16 @@
+{
+  "name": "tech2mov",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Code-driven 8-bit 3D cutaway pixel engineering & technology Shorts framework",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs && python3 -B -m unittest discover -s tests -p 'test_*.py'",
+    "verify:turbo": "node examples/turbocharger/scripts/verify_engine.mjs",
+    "verify:hdd": "node projects/hdd-read-write/scripts/verify_engine.mjs",
+    "verify:all": "npm run verify:turbo && npm run verify:hdd"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}

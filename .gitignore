@@ -20,5 +20,6 @@ desktop.ini
 **/assets/qa/diag_sheet_12.png
 **/assets/qa/diag_sheet_v2.png
 **/assets/qa/verify_08s.png
-**/assets/qa/_tmp_*/
+**/assets/qa/tmp-*/
+**/assets/preview/tmp-*/
 **/assets/qa/clip_*.mp4

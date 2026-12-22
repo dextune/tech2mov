@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>How HDD Read/Write Heads Work — 8-Bit 3D Cutaway Engine</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #stage {
+      position: relative;
+      width: 270px;
+      height: 480px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 270px;
+      height: 480px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="glCanvas" width="270" height="480"></canvas>
+    <canvas id="hudCanvas" width="270" height="480"></canvas>
+  </div>
+
+  <script type="module">
+    import * as THREE from '../../../node_modules/three/build/three.module.js';
+    import { PixelPostPipeline } from '../../../core/engine/pixelShader.js';
+    import { PixelHUD } from '../../../core/engine/hudCanvas.js';
+    import { ConfigurableHUD, resolveHudConfig } from '../../../core/engine/hudTheme.js';
+    import { HddReadWriteScene } from './src/hddReadWriteModel.js';
+    import { evaluateTimeline, TIMELINE_META } from './src/timeline.js';
+
+    const W = 270;
+    const H = 480;
+    const FPS = TIMELINE_META.fps;
+    const TOTAL_FRAMES = Math.round(TIMELINE_META.durationSec * FPS);
+
+    const glCanvas = document.getElementById('glCanvas');
+    const hudCanvas = document.getElementById('hudCanvas');
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas: glCanvas,
+      antialias: false,
+      preserveDrawingBuffer: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setPixelRatio(1);
+    renderer.setSize(W, H, false);
+    renderer.autoClear = false;
+
+    const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 140);
+    const pipeline = new PixelPostPipeline(renderer, W, H, THREE);
+    const subject = new HddReadWriteScene();
+    const hud = new PixelHUD(hudCanvas, W, H, {
+      stages: TIMELINE_META.stages,
+      totalLabel: TIMELINE_META.totalLabel,
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    let manifestUi = { preset: 'minimal-kinetic' };
+    try {
+      const resp = await fetch('../project.json');
+      if (resp.ok) {
+        const manifest = await resp.json();
+        if (manifest?.ui) manifestUi = manifest.ui;
+      }
+    } catch (_) {}
+    const ui = new ConfigurableHUD(hudCanvas, hud, resolveHudConfig(manifestUi, params), W, H);
+
+    const compCanvas = document.createElement('canvas');
+    compCanvas.width = W;
+    compCanvas.height = H;
+    const compCtx = compCanvas.getContext('2d', { willReadFrequently: true });
+    compCtx.imageSmoothingEnabled = false;
+
+    function renderAtTime(t) {
+      const { camera: camState, mech, hud: hudState } = evaluateTimeline(t);
+
+      camera.fov = camState.fov;
+      camera.position.set(camState.pos[0], camState.pos[1], camState.pos[2]);
+      camera.lookAt(camState.look[0], camState.look[1], camState.look[2]);
+      camera.updateMatrixWorld(true);
+      camera.updateProjectionMatrix();
+
+      subject.applyMechState(mech, t);
+      subject.scene.updateMatrixWorld(true);
+      pipeline.render(subject.scene, camera);
+
+      ui.renderFrame({
+        hudState,
+        mech,
+        t,
+        projectAnchor: (name) => subject.projectAnchor(name, camera, W, H),
+        projectWorld: (x, y, z) => subject.projectWorld(x, y, z, camera, W, H),
+      });
+    }
+
+    window.ENGINE_META = { width: W, height: H, fps: FPS, totalFrames: TOTAL_FRAMES };
+    window.setUiConfig = (nextUi) => ui.setConfig(nextUi);
+    window.renderFrameDataUrl = (frameIndex) => {
+      renderAtTime(frameIndex / FPS);
+      compCtx.clearRect(0, 0, W, H);
+      compCtx.drawImage(glCanvas, 0, 0);
+      compCtx.drawImage(hudCanvas, 0, 0);
+      return compCanvas.toDataURL('image/png');
+    };
+    window.renderAtTime = renderAtTime;
+    window.__ENGINE_READY = true;
+
+    if (params.has('t')) {
+      renderAtTime(parseFloat(params.get('t')) || 0);
+    } else if (params.get('preview') === '1') {
+      const start = performance.now();
+      const loop = () => {
+        const t = ((performance.now() - start) / 1000) % TIMELINE_META.durationSec;
+        renderAtTime(t);
+        requestAnimationFrame(loop);
+      };
+      loop();
+    } else {
+      renderAtTime(0);
+    }
+  </script>
+</body>
+</html>

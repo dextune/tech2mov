@@ -5,7 +5,7 @@
 - **Machine Taxonomy**: `continuous-flow`
 - **Status**: `Completed (v2.1 — Research & Gate 2 Verified + Minimalist Kinetic UI)`
 - **Manifest**: `./project.json`
-- **Custom UI**: `./engine/src/turboHud.js` (`TurboMinimalHUD`: borderless kinetic titles, vertical HOT/BAR edge-tick meters, colored elbow pointers, slim bottom flow rail)
+- **UI Preset**: `minimal-kinetic` via `core/engine/hudTheme.js` + `project.json` `"ui"` block (borderless kinetic titles, vertical HOT/BAR edge-tick meters, colored elbow pointers, slim bottom flow rail)
 - **Research & Fact Contract**: `./research.md` · `./facts.json` (`adversarialReview.status: "PASS"`)
 - **Format**: `1080×1920` (`9:16`, `270×480` 4× nearest-neighbor) / `30fps` / `40.0s` / `H.264 + AAC 44100Hz Stereo`
 - **HUD Language**: `English` (pure ASCII 5×7 bitmap)

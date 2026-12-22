@@ -1,6 +1,6 @@
 """
 8-bit dark synthwave BGM + physically accurate turbocharger SFX synthesizer (v2.0)
-- Uses _shared/audio/synth_core.py for BPM 90 backing, tanh limiter & 44.1kHz stereo WAV export
+- Uses core/audio/synth_core.py for BPM 90 backing, tanh limiter & 44.1kHz stereo WAV export
 - Physically accurate SFX:
   * Rising/falling turbine & compressor spool whine
   * Cast-iron exhaust manifold pulses & radial-inflow gas rush
@@ -19,7 +19,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from _shared.audio.synth_core import (
+from core.audio.synth_core import (
     SR,
     add_stereo,
     bandpass,
