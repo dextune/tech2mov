@@ -47,7 +47,7 @@ tech2mov/
 ├── examples/                              # Reference completed project archive (video + all sources, research, logs & QA)
 │   └── turbocharger/                      # [Completed v2.1] Single-scroll exhaust turbocharger (3D cutaway, Minimalist Kinetic UI)
 └── projects/                              # Active workspace folder for topic projects (kebab-case)
-    └── hdd-read-write/                    # [Completed v1.0] Hard Disk Drive (HDD) Read/Write Head (Classic Boxed UI)
+    └── watch-escapement/                  # [Completed v1.0] Swiss Lever Watch Escapement (Blueprint Plate UI)
 ```
 
 ### Individual Project Structure (`projects/<topic-slug>/`)

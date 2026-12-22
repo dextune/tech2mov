@@ -388,12 +388,14 @@ export class ConfigurableHUD {
     const val = String(intro.value ?? intro.shots ?? '0');
 
     if (slot.style === 'band') {
-      // Compact drafting intro fitting cleanly inside top band + upper sky
-      this.hud.drawText(val, x, y + 4, p.text, 3, 'left', true, false);
-      this.hud.drawText(intro.unitLine1 || 'CYCLES', x + 96, y + 4, p.text, 2, 'left', true, false);
-      this.hud.drawText(intro.unitLine2 || 'A SECOND.', x + 97, y + 23, p.accent, 1, 'left', false, false);
+      // Compact drafting intro fitting cleanly inside top band (dynamic spacing for 1-4 char hero values)
+      const valW = this.hud.measureText(val, 3, 1, true);
+      const textX = Math.min(this.w - 110, x + Math.max(38, valW + 14));
+      this.hud.drawText(val, x, y + 6, p.text, 3, 'left', true, false);
+      this.hud.drawText(intro.unitLine1 || 'CYCLES', textX, y + 4, p.text, 2, 'left', true, false);
+      this.hud.drawText(intro.unitLine2 || 'A SECOND.', textX + 1, y + 23, p.accent, 1, 'left', false, false);
       if (intro.showHow) {
-        this.hud.drawText(intro.question || 'HOW?', this.w / 2, 76, p.gold, 2, 'center', true, true);
+        this.hud.drawText(intro.question || 'HOW?', this.w - 18, y + 10, p.gold, 2, 'right', true, false);
       }
       return;
     }

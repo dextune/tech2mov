@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>How HDD Read/Write Heads Work — 8-Bit 3D Cutaway Engine</title>
+  <title>How a Mechanical Watch Escapement Works — 8-Bit 3D Cutaway Engine</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -43,7 +43,7 @@
     import { PixelPostPipeline } from '../../../core/engine/pixelShader.js';
     import { PixelHUD } from '../../../core/engine/hudCanvas.js';
     import { ConfigurableHUD, resolveHudConfig } from '../../../core/engine/hudTheme.js';
-    import { HddReadWriteScene } from './src/hddReadWriteModel.js';
+    import { WatchEscapementScene } from './src/watchEscapementModel.js';
     import { evaluateTimeline, TIMELINE_META } from './src/timeline.js';
 
     const W = 270;
@@ -66,7 +66,7 @@
 
     const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 140);
     const pipeline = new PixelPostPipeline(renderer, W, H, THREE);
-    const subject = new HddReadWriteScene();
+    const subject = new WatchEscapementScene();
     const hud = new PixelHUD(hudCanvas, W, H, {
       stages: TIMELINE_META.stages,
       totalLabel: TIMELINE_META.totalLabel,

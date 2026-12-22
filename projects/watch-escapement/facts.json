@@ -1,0 +1,75 @@
+{
+  "slug": "watch-escapement",
+  "taxonomy": "discrete-cycle",
+  "unit": "MS",
+  "claims": [
+    {
+      "id": "beat-rate",
+      "claim": "A 28,800 vph Swiss lever escapement (ETA 2824-2 / Sellita SW200-1 class) operates at 4 Hz (14,400 full oscillations/hr) = 8 beats/s (125 ms per beat).",
+      "value": "28,800 vph / 4 Hz / 125 ms per beat",
+      "source": "https://en.wikipedia.org/wiki/Lever_escapement"
+    },
+    {
+      "id": "tooth-geometry",
+      "claim": "Standard Swiss lever escape wheel has 15 club-shaped teeth (24 deg pitch), pallet stones span 2.5 teeth (60 deg), and each beat advances 12 deg.",
+      "value": "15 teeth, 24 deg pitch, 60 deg span, 12 deg/beat",
+      "source": "https://www.abbeyclock.com/escapement.html"
+    },
+    {
+      "id": "draw-angle",
+      "claim": "Locking faces include an 11-15 deg draw angle that pulls the pallet fork against the banking pin and causes slight escape-wheel recoil during unlocking.",
+      "value": "11-15 deg draw angle (+1.2 deg recoil on unlock)",
+      "source": "https://en.wikipedia.org/wiki/Lever_escapement"
+    },
+    {
+      "id": "lift-swing",
+      "claim": "Pallet fork swings +/-6.0 deg (12 deg total) between banking pins; exact coupled r_pin=1.177 and L_slot=4.623 produce a true 50 deg (+/-25 deg) ETA 2824-2 balance lift arc and healthy +/-270 deg amplitude.",
+      "value": "+/-6 deg fork swing, 50 deg lift arc, +/-270 deg balance amplitude",
+      "source": "https://www.decalibre.com/lift-angle/"
+    },
+    {
+      "id": "nyquist-honesty",
+      "claim": "At 30 fps (15 Hz Nyquist), 8 beats/s (3.75 frames/beat) and 4 Hz oscillation are below Nyquist so beat direction does not alias, though sub-33ms unlock/drop transitions compress and 3-fold symmetry is broken with a coral index screw.",
+      "value": "8 Hz beats / 4 Hz balance < 15 Hz Nyquist at 30 fps (index screw breaks 3-spoke symmetry)",
+      "source": "https://en.wikipedia.org/wiki/Nyquist%E2%80%93Shannon_sampling_theorem"
+    }
+  ],
+  "misconceptionsChecked": [
+    {
+      "id": "m1-timekeeper",
+      "trap": "Claiming the escapement keeps time instead of the balance wheel and hairspring oscillator.",
+      "verified": true
+    },
+    {
+      "id": "m2-tick-sound",
+      "trap": "Syncing tick sound to free balance swing instead of the escapement micro-impact cluster (unlock, impulse, drop/lock on ruby pallet, banking stop).",
+      "verified": true
+    },
+    {
+      "id": "m3-vph-vs-hz",
+      "trap": "Confusing 28,800 vph (8 beats/s) with 8 full oscillations/s (actual full oscillation is 4 Hz).",
+      "verified": true
+    },
+    {
+      "id": "m4-draw-recoil",
+      "trap": "Ignoring the slight backward escape-wheel recoil caused by the locking face draw angle during unlocking.",
+      "verified": true
+    },
+    {
+      "id": "m5-detached-arc",
+      "trap": "Showing the impulse pin continuously dragging the fork instead of detaching freely outside the 50 deg lift arc.",
+      "verified": true
+    },
+    {
+      "id": "m6-beat-vs-accuracy",
+      "trap": "Claiming higher beat rate automatically equals higher accuracy.",
+      "verified": true
+    }
+  ],
+  "rotationRule": "Right-hand +Z out of screen: escape wheel drives CW (-theta, -12 deg net per beat with +1.2 deg CCW recoil on unlock). Beat 0: balance CCW (+phi, -270->+270 deg) pushes fork CW (+6->-6 deg) across +/-25 deg lift arc, unlocking entry (left) pallet and locking exit (right) pallet.",
+  "adversarialReview": {
+    "status": "PASS",
+    "reviewer": "independent-research-subagent (Gate 2 Round 1 BLOCKED -> all CRITICAL/HIGH/MEDIUM fixed)",
+    "checkedAt": "2026-12-22"
+  }
+}

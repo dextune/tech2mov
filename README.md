@@ -46,13 +46,13 @@ Each project renders natively at **`270×480`** on Three.js WebGL2 (upscaled `4�
       <a href="examples/turbocharger/research.md">Research</a> · <a href="examples/turbocharger/facts.json">Facts (PASS)</a> · <a href="examples/turbocharger/storyboard.md">Storyboard</a> · <a href="examples/turbocharger/history.md">History</a>
     </td>
     <td align="center" width="50%">
-      <a href="projects/hdd-read-write/exports/hdd-read-write.mp4">
-        <img src="projects/hdd-read-write/exports/hdd-read-write.gif" alt="Tech2Mov — HDD Read/Write Head (7,200 RPM PMR Air-Bearing Cutaway)" width="270">
+      <a href="projects/watch-escapement/exports/watch-escapement.mp4">
+        <img src="projects/watch-escapement/exports/watch-escapement.gif" alt="Tech2Mov — Swiss Lever Watch Escapement (28,800 vph / 4 Hz 3D Cutaway)" width="270">
       </a><br><br>
-      <strong>HDD Read/Write Head (v1.0)</strong><br>
-      <code>7,200 RPM</code> · <code>8.33 MS / REV</code> · <code>classic-boxed</code> UI<br>
-      <a href="projects/hdd-read-write/exports/hdd-read-write.gif">Animated GIF</a> · <a href="projects/hdd-read-write/exports/hdd-read-write.mp4">1080×1920 MP4 (7.5 MB)</a><br>
-      <a href="projects/hdd-read-write/research.md">Research</a> · <a href="projects/hdd-read-write/facts.json">Facts (PASS)</a> · <a href="projects/hdd-read-write/storyboard.md">Storyboard</a> · <a href="projects/hdd-read-write/history.md">History</a>
+      <strong>Swiss Lever Escapement (v1.0)</strong><br>
+      <code>28,800 VPH (4 HZ)</code> · <code>125 MS / BEAT</code> · <code>blueprint-plate</code> UI<br>
+      <a href="projects/watch-escapement/exports/watch-escapement.gif">Animated GIF</a> · <a href="projects/watch-escapement/exports/watch-escapement.mp4">1080×1920 MP4 (11.0 MB)</a><br>
+      <a href="projects/watch-escapement/research.md">Research</a> · <a href="projects/watch-escapement/facts.json">Facts (PASS)</a> · <a href="projects/watch-escapement/storyboard.md">Storyboard</a> · <a href="projects/watch-escapement/history.md">History</a>
     </td>
   </tr>
 </table>
@@ -71,7 +71,7 @@ Switch a video's entire visual layout declaratively via `project.json` (`"ui"`) 
 
 ```bash
 python3 scripts/preview_ui_presets.py --project examples/turbocharger --time 19.5
-python3 scripts/preview_ui_presets.py --project projects/hdd-read-write --time 18.0 --debug-ui
+python3 scripts/preview_ui_presets.py --project examples/turbocharger --time 33.2 --debug-ui
 ```
 
 See the [UI Customization Guide](docs/ui-customization-guide.md) for safe zones, slot overrides, palette theming, and declarative dual-bar telemetry fallback.
@@ -112,7 +112,7 @@ python3 -m http.server 8080
 ```
 
 - [Turbocharger (`minimal-kinetic`)](http://localhost:8080/examples/turbocharger/engine/index.html?preview=1)
-- [HDD Read/Write Head (`classic-boxed`)](http://localhost:8080/projects/hdd-read-write/engine/index.html?preview=1)
+- [Swiss Lever Escapement (`blueprint-plate`)](http://localhost:8080/projects/watch-escapement/engine/index.html?preview=1)
 
 ---
 
@@ -248,7 +248,7 @@ tech2mov/
 │   ├── architecture.md             # Deep-dive layered architecture & module contracts
 │   └── ui-customization-guide.md   # Declarative HUD presets, safe zones & slot customization
 ├── examples/                       # Reference showcase archive (turbocharger/)
-└── projects/                       # Active topic projects & deliverables (hdd-read-write/)
+└── projects/                       # Active topic projects & deliverables (watch-escapement/)
 ```
 
 ### Authoring & Architecture Guides

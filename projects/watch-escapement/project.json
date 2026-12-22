@@ -1,0 +1,122 @@
+{
+  "slug": "watch-escapement",
+  "title": "How a Mechanical Watch Escapement Works",
+  "mode": "topic",
+  "taxonomy": "discrete-cycle",
+  "created": "2026-12-22",
+  "episode": "ep01-watch-escapement",
+  "exportFile": "watch-escapement.mp4",
+  "hudLanguage": "en",
+  "factsFile": "./facts.json",
+  "ui": {
+    "preset": "blueprint-plate",
+    "palette": {
+      "border": "#6fa4d4",
+      "calloutBorder": "#90c8f8",
+      "accent": "#66e2ff",
+      "hot": "#ff4c6e",
+      "cold": "#4ca4ff",
+      "gold": "#ffd24c",
+      "arrow": "#ffd836"
+    },
+    "safeZone": {
+      "left": 10,
+      "right": 260,
+      "top": 76,
+      "bottom": 416
+    },
+    "slots": {
+      "speedBadge": {
+        "rightTagSlow": "28.8K VPH",
+        "rightTagReal": "4 HZ"
+      },
+      "callouts": {
+        "anchorColors": {
+          "BALANCE_WHEEL": "#ffd24c",
+          "HAIRSPRING": "#4ca4ff",
+          "ROLLER_TABLE": "#b8cce0",
+          "IMPULSE_PIN": "#ff4c6e",
+          "GUARD_PIN": "#66e2ff",
+          "FORK_SLOT": "#d4e4f4",
+          "BANKING_PIN_L": "#90c8f8",
+          "BANKING_PIN_R": "#90c8f8",
+          "ENTRY_RUBY": "#ff4c6e",
+          "EXIT_RUBY": "#ff4c6e",
+          "ESCAPE_WHEEL": "#eab028",
+          "CLUB_TOOTH": "#ffe066"
+        }
+      },
+      "bottomBar": {
+        "stageColors": [
+          "#90c8f8",
+          "#4ca4ff",
+          "#ff4c6e",
+          "#ffd24c"
+        ]
+      }
+    }
+  },
+  "video": {
+    "nativeWidth": 270,
+    "nativeHeight": 480,
+    "outputWidth": 1080,
+    "outputHeight": 1920,
+    "fps": 30,
+    "durationSec": 40.0
+  },
+  "cycle": {
+    "totalMs": 125.0,
+    "unit": "MS",
+    "totalLabel": "1 BEAT (125 MS)",
+    "stages": [
+      "LOCK",
+      "UNLOCK",
+      "IMPULSE",
+      "DROP"
+    ]
+  },
+  "previewTimes": [
+    0.4,
+    2.2,
+    5.5,
+    12.5,
+    16.2,
+    21.5,
+    25.0,
+    29.5,
+    33.5,
+    36.2,
+    38.8
+  ],
+  "diagTimes": [
+    6.0,
+    14.0,
+    17.2,
+    22.5,
+    29.5,
+    33.2,
+    36.0,
+    38.8
+  ],
+  "kinematicContract": {
+    "modelModule": "./engine/src/watchEscapementModel.js",
+    "modelClass": "WatchEscapementScene",
+    "timelineModule": "./engine/src/timeline.js",
+    "assertionsModule": "./scripts/assertions.mjs",
+    "minAnchors": 12,
+    "bounds": {
+      "forkAngle": [
+        -0.11,
+        0.11
+      ],
+      "balAngle": [
+        -4.75,
+        4.75
+      ],
+      "escStepDeg": [
+        -13.5,
+        1.5
+      ]
+    }
+  }
+}
