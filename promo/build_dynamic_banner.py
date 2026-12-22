@@ -27,9 +27,7 @@ if str(WORKSPACE_ROOT) not in sys.path:
 from core.audio.synth_core import SR, add_stereo, bandpass, lowpass, master_limit_and_save_wav, midi_to_hz
 from scripts.lib.runtime_env import find_ffmpeg_bin, find_ffprobe_bin
 
-SRC_BANNER = Path(
-    "/home/dextune/.gemini/antigravity/brain/4addd620-00ee-4826-ad72-ec607e42bf67/.user_uploaded/media_1797927555235_33831e8d.jpg"
-)
+SRC_BANNER = WORKSPACE_ROOT / "promo" / "assets" / "banner_clean_bg.png"
 PROMO_DIR = WORKSPACE_ROOT / "promo"
 ASSETS_DIR = PROMO_DIR / "assets"
 EXPORTS_DIR = PROMO_DIR / "exports"
@@ -60,16 +58,9 @@ def lerp(a: float, b: float, t: float) -> float:
 
 
 def load_clean_textless_banner() -> Image.Image:
-    src = Image.open(SRC_BANNER).convert("RGB")
-    arr = np.array(src)
-    white_mask = (arr[:, :, 0] >= 248) & (arr[:, :, 1] >= 248) & (arr[:, :, 2] >= 248)
-    arr[white_mask] = 255
-    clean = Image.fromarray(arr)
-    d = ImageDraw.Draw(clean)
-    # Remove entire right artwork, cyan intake arrow, and tiny mounting foot corner cleanly
-    d.rectangle([794, 0, BW, 854], fill=(255, 255, 255))
-    d.rectangle([736, 488, 796, 845], fill=(255, 255, 255))
-    return clean.convert("RGBA")
+    if not SRC_BANNER.is_file():
+        raise FileNotFoundError(f"Cleaned banner template not found: {SRC_BANNER}")
+    return Image.open(SRC_BANNER).convert("RGBA")
 
 
 def decode_video_frames(ffmpeg: str, mp4_path: Path, start_sec: float, dur_sec: float, out_w: int, out_h: int) -> list[Image.Image]:

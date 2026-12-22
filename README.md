@@ -18,6 +18,7 @@
   <img src="https://img.shields.io/badge/HUD-4%20Declarative%20Presets-ffd836?style=flat-square&labelColor=0d1420" alt="4 Declarative HUD Presets">
   <img src="https://img.shields.io/badge/Audio-8--Bit%20Synthwave%20DSP-7ff0cc?style=flat-square&labelColor=0d1420" alt="8-Bit Synthwave DSP">
   <img src="https://img.shields.io/badge/Tests-16%20Automated%20Checks-48d888?style=flat-square&labelColor=0d1420" alt="16 Automated Checks">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-64748b?style=flat-square&labelColor=0d1420" alt="MIT License"></a>
 </p>
 
 <p align="center">
@@ -263,3 +264,9 @@ tech2mov/
 - [Production SOP & Agent Playbook (`AGENTS.md`)](AGENTS.md) — Dual-mode entry (Mode A/B), Gate 1–3 research & adversarial fact-check protocol, coordinate contracts, 4-stage QA, and strict no-leading-underscore folder naming rule.
 - [System Architecture Guide (`docs/architecture.md`)](docs/architecture.md) — Layered module dependency rules, pure timeline contracts, WebGL2 post-processing passes, verifier invariants, and regression test strategy.
 - [HUD & UI Customization Guide (`docs/ui-customization-guide.md`)](docs/ui-customization-guide.md) — Safe zones, 4 built-in presets, `project.json` `"ui"` schema, declarative telemetry bars, and `?debugUi=1` visual calibration.
+
+---
+
+## License
+
+This project is open source under the [MIT License](LICENSE). Third-party runtime libraries remain under their respective licenses (`three`: MIT, `playwright`: Apache-2.0, `numpy`/`scipy`: BSD-3-Clause, `pillow`: MIT-CMU). FFmpeg is invoked as an external local CLI binary and is not bundled in this repository.
