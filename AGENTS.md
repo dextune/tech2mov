@@ -48,7 +48,8 @@ tech2mov/
 │   └── turbocharger/                      # [Completed v2.1] Single-scroll exhaust turbocharger (3D cutaway, Minimalist Kinetic UI)
 ├── promo/                                 # Official README hero banner & multi-demo promotional video assets/builder
 └── projects/                              # Active workspace folder for topic projects (kebab-case)
-    └── watch-escapement/                  # [Completed v1.0] Swiss Lever Watch Escapement (Blueprint Plate UI)
+    ├── watch-escapement/                  # [Completed v1.0] Swiss Lever Watch Escapement (Blueprint Plate UI)
+    └── hydroelectric-dam/                 # [Completed v1.0] Hydroelectric Gravity Dam (Hydro-Electric Thermal Telemetry UI)
 ```
 
 ### Individual Project Structure (`projects/<topic-slug>/`)

@@ -655,6 +655,15 @@ export class ConfigurableHUD {
           pts.push(projectWorld(cx, cy + Math.cos(a) * arr.radius, cz + Math.sin(a) * arr.radius));
         }
         this.drawArrow(pts);
+      } else if (arr.type === 'arcXZ') {
+        const pts = [];
+        const steps = 14;
+        const [cx, cy, cz] = arr.centerWorld;
+        for (let i = 0; i <= steps; i++) {
+          const a = arr.a0 + ((arr.a1 - arr.a0) * i) / steps;
+          pts.push(projectWorld(cx + Math.cos(a) * arr.radius, cy, cz + Math.sin(a) * arr.radius));
+        }
+        this.drawArrow(pts);
       }
     }
 

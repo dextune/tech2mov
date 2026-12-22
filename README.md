@@ -44,23 +44,32 @@ Each project renders natively at **`270×480`** on Three.js WebGL2 (upscaled `4�
 
 <table>
   <tr>
-    <td align="center" width="50%">
+    <td align="center" width="33%">
       <a href="examples/turbocharger/exports/turbocharger.mp4">
-        <img src="examples/turbocharger/exports/turbocharger.gif" alt="Tech2Mov — How Turbochargers Work (150,000 RPM 3D Cutaway)" width="270">
+        <img src="examples/turbocharger/exports/turbocharger.gif" alt="Tech2Mov — How Turbochargers Work (150,000 RPM 3D Cutaway)" width="240">
       </a><br><br>
       <strong>How Turbochargers Work (v2.1)</strong><br>
-      <code>150,000 RPM</code> · <code>2.00 MS / 5 REVS</code> · <code>minimal-kinetic</code> UI<br>
-      <a href="examples/turbocharger/exports/turbocharger.gif">Animated GIF</a> · <a href="examples/turbocharger/exports/turbocharger.mp4">1080×1920 MP4 (20.9 MB)</a><br>
-      <a href="examples/turbocharger/research.md">Research</a> · <a href="examples/turbocharger/facts.json">Facts (PASS)</a> · <a href="examples/turbocharger/storyboard.md">Storyboard</a> · <a href="examples/turbocharger/history.md">History</a>
+      <code>150,000 RPM</code> · <code>minimal-kinetic</code> UI<br>
+      <a href="examples/turbocharger/exports/turbocharger.gif">GIF</a> · <a href="examples/turbocharger/exports/turbocharger.mp4">1080×1920 MP4 (20.9 MB)</a><br>
+      <a href="examples/turbocharger/research.md">Research</a> · <a href="examples/turbocharger/facts.json">Facts</a> · <a href="examples/turbocharger/storyboard.md">Storyboard</a> · <a href="examples/turbocharger/history.md">History</a>
     </td>
-    <td align="center" width="50%">
+    <td align="center" width="33%">
       <a href="projects/watch-escapement/exports/watch-escapement.mp4">
-        <img src="projects/watch-escapement/exports/watch-escapement.gif" alt="Tech2Mov — Swiss Lever Watch Escapement (28,800 vph / 4 Hz 3D Cutaway)" width="270">
+        <img src="projects/watch-escapement/exports/watch-escapement.gif" alt="Tech2Mov — Swiss Lever Watch Escapement (28,800 vph / 4 Hz 3D Cutaway)" width="240">
       </a><br><br>
       <strong>Swiss Lever Escapement (v1.0)</strong><br>
-      <code>28,800 VPH (4 HZ)</code> · <code>125 MS / BEAT</code> · <code>blueprint-plate</code> UI<br>
-      <a href="projects/watch-escapement/exports/watch-escapement.gif">Animated GIF</a> · <a href="projects/watch-escapement/exports/watch-escapement.mp4">1080×1920 MP4 (11.0 MB)</a><br>
-      <a href="projects/watch-escapement/research.md">Research</a> · <a href="projects/watch-escapement/facts.json">Facts (PASS)</a> · <a href="projects/watch-escapement/storyboard.md">Storyboard</a> · <a href="projects/watch-escapement/history.md">History</a>
+      <code>28,800 VPH (4 HZ)</code> · <code>blueprint-plate</code> UI<br>
+      <a href="projects/watch-escapement/exports/watch-escapement.gif">GIF</a> · <a href="projects/watch-escapement/exports/watch-escapement.mp4">1080×1920 MP4 (11.0 MB)</a><br>
+      <a href="projects/watch-escapement/research.md">Research</a> · <a href="projects/watch-escapement/facts.json">Facts</a> · <a href="projects/watch-escapement/storyboard.md">Storyboard</a> · <a href="projects/watch-escapement/history.md">History</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="projects/hydroelectric-dam/exports/hydroelectric-dam.mp4">
+        <img src="projects/hydroelectric-dam/exports/hydroelectric-dam.gif" alt="Tech2Mov — How a Hydroelectric Dam Works (100 MW / 300 RPM 3D Cutaway)" width="240">
+      </a><br><br>
+      <strong>Hydroelectric Dam (v1.0)</strong><br>
+      <code>100 MW · 300 RPM</code> · <code>thermal-telemetry</code> UI<br>
+      <a href="projects/hydroelectric-dam/exports/hydroelectric-dam.gif">GIF</a> · <a href="projects/hydroelectric-dam/exports/hydroelectric-dam.mp4">1080×1920 MP4 (16.7 MB)</a><br>
+      <a href="projects/hydroelectric-dam/research.md">Research</a> · <a href="projects/hydroelectric-dam/facts.json">Facts</a> · <a href="projects/hydroelectric-dam/storyboard.md">Storyboard</a> · <a href="projects/hydroelectric-dam/history.md">History</a>
     </td>
   </tr>
 </table>
@@ -121,6 +130,7 @@ python3 -m http.server 8080
 
 - [Turbocharger (`minimal-kinetic`)](http://localhost:8080/examples/turbocharger/engine/index.html?preview=1)
 - [Swiss Lever Escapement (`blueprint-plate`)](http://localhost:8080/projects/watch-escapement/engine/index.html?preview=1)
+- [Hydroelectric Dam (`thermal-telemetry`)](http://localhost:8080/projects/hydroelectric-dam/engine/index.html?preview=1)
 
 ---
 
@@ -278,7 +288,7 @@ tech2mov/
 │   └── ui-customization-guide.md   # Declarative HUD presets, safe zones & slot customization
 ├── examples/                       # Reference showcase archive (turbocharger/)
 ├── promo/                          # Official README hero banner builder & multi-demo MP4/GIF exports
-└── projects/                       # Active topic projects & deliverables (watch-escapement/)
+└── projects/                       # Active topic projects & deliverables (watch-escapement/, hydroelectric-dam/)
 ```
 
 ### Authoring & Architecture Guides

@@ -1,0 +1,75 @@
+{
+  "slug": "hydroelectric-dam",
+  "taxonomy": "continuous-flow",
+  "unit": "MS",
+  "claims": [
+    {
+      "id": "hydrostatic-head",
+      "claim": "A 100 m vertical net water column produces 981 kPa (~9.8 bar) hydrostatic gauge pressure at the base (P = rho * g * H), independent of horizontal reservoir length.",
+      "value": "100 m net head = 9.8 bar gauge pressure",
+      "source": "https://en.wikipedia.org/wiki/Hydrostatics"
+    },
+    {
+      "id": "power-equation",
+      "claim": "At 100 m effective net head, 113 m^3/s flow (steady ~5.5 m/s inside a ~5.1 m pressurized penstock), and ~90% overall efficiency (IEC 60041 / typical 88-93% for Francis hydro), electrical output is ~100 MW (P = eta * rho * g * Q * H = 99.8 MW).",
+      "value": "100 MW at 100 m net head, 113 m^3/s, ~90% efficiency",
+      "source": "https://www.energy.gov/eere/water/types-hydropower-turbines"
+    },
+    {
+      "id": "synchronous-speed",
+      "claim": "A 24-pole synchronous hydro generator tied to a 60 Hz grid stays locked at exactly 300 RPM (N = 120 * f / p = 5.0 rev/s = 200 ms/rev, high-specific-speed Francis Ns = 300 at Hs = 0 m); opening wicket gates raises hydraulic torque, rotor load angle delta (P = E*V/Xs*sin(delta)), and MW output rather than steady-state RPM.",
+      "value": "300 RPM (5.0 rev/s, 200 ms/rev, 24 poles @ 60 Hz, Ns = 300)",
+      "source": "https://en.wikipedia.org/wiki/Synchronous_motor"
+    },
+    {
+      "id": "francis-mixed-flow-submerged-draft",
+      "claim": "A Francis reaction turbine receives pressurized water tangentially from a spiral scroll case and pivoting wicket gates (where fluid accelerates into CW swirl), deflects it axially downward through curved runner blades set at tailrace elevation to prevent cavitation, and discharges through a fully submerged diverging draft tube for Bernoulli pressure recovery.",
+      "value": "Tangential scroll -> wicket gates -> 13-blade runner (Hs=0 m) -> submerged diverging draft tube",
+      "source": "https://en.wikipedia.org/wiki/Francis_turbine"
+    },
+    {
+      "id": "nyquist-aliasing-honesty",
+      "claim": "At 30 fps (15 Hz Nyquist), 300 RPM shaft speed is 5.0 Hz (< 15 Hz, 60 deg/frame). Using 13 Francis runner blades puts blade-passing at 65 Hz -> +5.0 Hz forward CW (+4.6 deg/frame, never backward). Because 24 poles (12 pole-pairs) strobe-lock at 60 Hz = 2 * 30 fps, 2 contrasting rotor spider arms (10 Hz) plus 1 bright phase stripe and shaft keyway (5 Hz) preserve unmistakable CW rotation at true REAL SPEED.",
+      "value": "5.0 Hz shaft, +5.0 Hz forward 13-blade pass, 5 Hz & 10 Hz sub-Nyquist rotor markers",
+      "source": "https://en.wikipedia.org/wiki/Nyquist%E2%80%93Shannon_sampling_theorem"
+    }
+  ],
+  "misconceptionsChecked": [
+    {
+      "id": "m1-depth-not-width",
+      "trap": "Claiming a wider lake increases hydrostatic pressure at the dam wall instead of depth (P = rho * g * h).",
+      "verified": true
+    },
+    {
+      "id": "m2-locked-rpm-vs-mw",
+      "trap": "Showing a grid-tied synchronous turbine speeding up when wicket gates open instead of staying locked at 300 RPM while increasing torque, load angle delta, and MW output.",
+      "verified": true
+    },
+    {
+      "id": "m3-penstock-pressure-vs-velocity",
+      "trap": "Claiming water accelerates downward inside a full constant-diameter pressurized penstock instead of flowing at constant velocity (v = Q/A) while static pressure rises linearly with depth.",
+      "verified": true
+    },
+    {
+      "id": "m4-submerged-draft-tube-diffuser",
+      "trap": "Modeling the draft tube as an unsubmerged uniform drain pipe above tailrace instead of a fully submerged diverging Bernoulli diffuser preventing cavitation.",
+      "verified": true
+    },
+    {
+      "id": "m5-reaction-vs-waterwheel",
+      "trap": "Portraying a Francis turbine as an open-air overshot waterwheel instead of a pressurized submerged radial-to-axial reaction turbine.",
+      "verified": true
+    },
+    {
+      "id": "m6-low-hydro-rpm",
+      "trap": "Claiming hydroelectric turbines spin at thousands of RPM like gas turbines instead of high-torque 100-500 RPM multi-pole synchronous units.",
+      "verified": true
+    }
+  ],
+  "rotationRule": "Right-hand +Y up: water flows +X/-Y at steady velocity and rising static pressure down the penstock, enters tangentially along -Z (Z=-2.25) into the spiral scroll case at (+6.2, -3.5) wrapping -Z -> +X -> +Z -> -X (CW from +Y), accelerates inward through 8 CW-pitched cyan wicket gates, drives the 13-blade Francis runner and rigidly coupled 24-pole generator rotor CW from +Y (rotation.y = shaftAngle < 0, locked at constant 300 RPM = 5.0 rev/s), and exits axially downward (-Y -> +X) through a fully submerged diverging draft tube (top lip Y=-4.25 < tailrace Y=-3.50).",
+  "adversarialReview": {
+    "status": "PASS",
+    "reviewer": "Adversarial Fact-Checker (research subagent)",
+    "checkedAt": "2026-12-22"
+  }
+}
