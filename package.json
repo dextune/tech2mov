@@ -7,8 +7,8 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs && python3 -B -m unittest discover -s tests -p 'test_*.py'",
     "verify:turbo": "node examples/turbocharger/scripts/verify_engine.mjs",
-    "verify:watch": "node projects/watch-escapement/scripts/verify_engine.mjs",
-    "verify:dam": "node projects/hydroelectric-dam/scripts/verify_engine.mjs",
+    "verify:watch": "node examples/watch-escapement/scripts/verify_engine.mjs",
+    "verify:dam": "node examples/hydroelectric-dam/scripts/verify_engine.mjs",
     "verify:all": "npm run verify:turbo && npm run verify:watch && npm run verify:dam"
   },
   "dependencies": {

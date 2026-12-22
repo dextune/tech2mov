@@ -42,21 +42,21 @@
 
 ```bash
 # Stage 0 — Headless contract verification (facts, bounds, FONT_5X7, frustum & assertions)
-node projects/hydroelectric-dam/scripts/verify_engine.mjs
+node examples/hydroelectric-dam/scripts/verify_engine.mjs
 
 # Audio — 44.1kHz stereo BPM 90 dark synthwave + hydro/wicket/60 Hz hum SFX
-python3 projects/hydroelectric-dam/scripts/generate_audio.py \
-  --out projects/hydroelectric-dam/episodes/ep01-hydroelectric-dam/assets/soundtrack.wav
+python3 examples/hydroelectric-dam/scripts/generate_audio.py \
+  --out examples/hydroelectric-dam/episodes/ep01-hydroelectric-dam/assets/soundtrack.wav
 
 # Stage 1 — Preview & causal diagnostic contact sheets
-python3 projects/hydroelectric-dam/scripts/render_video.py --preview
-python3 projects/hydroelectric-dam/scripts/render_video.py --diag 1.2,6.0,12.5,17.0,21.0,26.0,32.0,36.0,38.8
+python3 examples/hydroelectric-dam/scripts/render_video.py --preview
+python3 examples/hydroelectric-dam/scripts/render_video.py --diag 1.2,6.0,12.5,17.0,21.0,26.0,32.0,36.0,38.8
 
 # Stage 2 — Full 1080x1920 30fps render + automated QA (ffprobe, WAV scan, 1fps sheets)
-python3 projects/hydroelectric-dam/scripts/render_video.py --with-qa
+python3 examples/hydroelectric-dam/scripts/render_video.py --with-qa
 
 # Showcase — 270x480 animated highlight GIF for README
-python3 projects/hydroelectric-dam/scripts/render_video.py --gif \
+python3 examples/hydroelectric-dam/scripts/render_video.py --gif \
   --gif-segments "0.4-1.6,17.4-19.2,24.8-26.2,35.2-36.8" --gif-fps 12
 ```
 

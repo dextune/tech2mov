@@ -38,11 +38,11 @@
 ## 3. Reproduction Commands
 
 ```bash
-node projects/watch-escapement/scripts/verify_engine.mjs
-python3 projects/watch-escapement/scripts/generate_audio.py --out projects/watch-escapement/episodes/ep01-watch-escapement/assets/soundtrack.wav
-python3 projects/watch-escapement/scripts/render_video.py --preview
-python3 projects/watch-escapement/scripts/render_video.py --with-qa
-python3 projects/watch-escapement/scripts/render_video.py --gif --gif-segments "0.2-2.2,13.5-16.5,21.5-24.0,27.0-30.0,35.0-37.0"
+node examples/watch-escapement/scripts/verify_engine.mjs
+python3 examples/watch-escapement/scripts/generate_audio.py --out examples/watch-escapement/episodes/ep01-watch-escapement/assets/soundtrack.wav
+python3 examples/watch-escapement/scripts/render_video.py --preview
+python3 examples/watch-escapement/scripts/render_video.py --with-qa
+python3 examples/watch-escapement/scripts/render_video.py --gif --gif-segments "0.2-2.2,13.5-16.5,21.5-24.0,27.0-30.0,35.0-37.0"
 ```
 
 ---

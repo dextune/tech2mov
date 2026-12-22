@@ -2,7 +2,7 @@
 
 This workspace is a standard guide for systematically planning, modeling, animating, synthesizing audio, rendering, and inspecting **code-driven 8-bit 3D cutaway pixel engineering Shorts**.
 
-**Core principle: 1 video topic = 1 `projects/<topic-slug>/` folder (shared core lives in `core/`, CLI pipelines in `scripts/`, templates in `templates/`)**
+**Core principle: 1 video topic = 1 self-contained folder (`examples/<topic-slug>/` for completed showcase examples, or on-demand `projects/<topic-slug>/` while authoring a new work-in-progress topic; shared core lives in `core/`, CLI pipelines in `scripts/`, templates in `templates/`)**
 
 ---
 
@@ -44,12 +44,12 @@ tech2mov/
 │   ├── project.md                         # Project metadata, cycle specs, color palette, and QA template
 │   ├── storyboard.md                      # Dual-mode brief, coordinate contract, Shot-by-Shot Composition Sheet, 3D anchors
 │   └── history.md                         # Versioned code change, numeric diff, debugging, and QA trace log template
-├── examples/                              # Reference completed project archive (video + all sources, research, logs & QA)
-│   └── turbocharger/                      # [Completed v2.1] Single-scroll exhaust turbocharger (3D cutaway, Minimalist Kinetic UI)
-├── promo/                                 # Official README hero banner & multi-demo promotional video assets/builder
-└── projects/                              # Active workspace folder for topic projects (kebab-case)
-    ├── watch-escapement/                  # [Completed v1.0] Swiss Lever Watch Escapement (Blueprint Plate UI)
-    └── hydroelectric-dam/                 # [Completed v1.0] Hydroelectric Gravity Dam (Hydro-Electric Thermal Telemetry UI)
+├── examples/                              # Completed showcase projects (video + GIF + sources, research, logs & QA)
+│   ├── turbocharger/                      # [Completed v2.1] Single-scroll exhaust turbocharger (Minimalist Kinetic UI)
+│   ├── watch-escapement/                  # [Completed v1.0] Swiss Lever Watch Escapement (Blueprint Plate UI)
+│   └── hydroelectric-dam/                 # [Completed v1.0] Hydroelectric Gravity Dam (Hydro-Electric Thermal Telemetry UI)
+└── promo/                                 # Official README hero banner & multi-demo promotional video assets/builder
+                                           # (New user drafts created on demand under projects/<slug>/ via init_project.py)
 ```
 
 ### Individual Project Structure (`projects/<topic-slug>/`)

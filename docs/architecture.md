@@ -10,7 +10,7 @@ This guide documents the layered architecture, module boundaries, runtime contra
    - **`core/`**: Pure, reusable rendering, math, HUD, and audio DSP primitives. Must NEVER hardcode topic-specific mechanics, domain metrics (e.g., `150K RPM`), or project paths.
    - **`scripts/`**: Workspace-wide CLI automation (`init_project.py`, `analyze_reference.py`, `preview_ui_presets.py`, `verify_project.mjs`, `render_pipeline.py`) sharing common path/binary/server helpers in `scripts/lib/runtime_env.py`.
    - **`templates/`**: Canonical project scaffolding blueprints.
-   - **`examples/` & `projects/`**: Self-contained topic bundles importing `three` from workspace-root `node_modules/` and shared code from `core/`.
+   - **`examples/`**: Self-contained completed showcase bundles (`turbocharger/`, `watch-escapement/`, `hydroelectric-dam/`) importing `three` from workspace-root `node_modules/` and shared code from `core/`. New work-in-progress topics are scaffolded on demand under `projects/<slug>/` (or `--out-dir examples/<slug>`).
    - **Naming Rule**: No authored workspace, project, or temporary directory may start with an underscore (`_`). Python CLI entrypoints set `sys.dont_write_bytecode = True` to keep `__pycache__` out of the tree.
 2. **Deterministic Purity**:
    - Every project's `timeline.js` exports `evaluateTimeline(t)` as a pure function of time `t` (seconds) with zero mutable external state. Particles and noise use seeded `mulberry32(seed)`.
@@ -39,7 +39,7 @@ flowchart LR
     AU["synth_core.py<br/>8-Bit BGM &amp; SFX DSP"]
   end
 
-  subgraph L3["Layer 3: Project Implementation (projects/<slug>/)"]
+  subgraph L3["Layer 3: Topic Bundle (examples/<slug>/ or projects/<slug>/)"]
     TL["timeline.js"]
     MD["*Model.js"]
     IX["engine/index.html"]
@@ -90,13 +90,13 @@ flowchart LR
 | Taxonomy | When to Use | Timeline & HUD Pattern |
 | :--- | :--- | :--- |
 | **`discrete-cycle`** | Reciprocating / sequential cyclic devices (4-stroke engine, automatic action, watch escapement) | Sequential `0.00 -> totalMs` stage bar tracking 1 physical cycle |
-| **`continuous-flow`** | Simultaneous multi-stage devices (turbocharger, CPU pipeline, HDD read/write) | Spatial zone tracker with continuous rotor/packet/platter motion across all shots |
+| **`continuous-flow`** | Simultaneous multi-stage devices (turbocharger, hydroelectric dam, jet engine) | Spatial zone tracker with continuous rotor/fluid motion across all shots |
 | **`transient-event`** | Trigger-load-release mechanisms (hydraulic brake, clutch, ABS) | Input actuation -> force buildup -> peak load -> release |
 
 - **Unit-Aware Slow-Motion (`core/engine/cutawayUtils.js`)**:
   - `computeSlowMoDenom(t, valFn, { unit: 'S' | 'MS' | 'US' | 'NS', dt, minT, maxT })` maps `UNITS_PER_SEC` (`1`, `1e3`, `1e6`, `1e9`) and minimum derivative floor automatically, eliminating `1,000,000×` unit errors on microsecond/nanosecond topics.
 - **Nyquist / 30fps Visual Honesty**:
-  - Any mechanism operating above `15 Hz` (`> 900 RPM` or MHz/GHz electronics) aliases at `30fps`; Act 3 must disclose this with an honest pure-ASCII `STROBE` badge (e.g., `150K RPM STROBE`, `4.0 GHZ STROBE`, `7200 RPM STROBE`).
+  - Any mechanism operating above `15 Hz` (`> 900 RPM` or high-frequency electronics) aliases at `30fps`; Act 3 must disclose this with an honest pure-ASCII `STROBE` badge (e.g., `150K RPM STROBE`), whereas sub-Nyquist mechanisms (`4 Hz` watch escapement, `5 Hz / 300 RPM` hydro turbine) run at honest `REAL SPEED`.
 
 ---
 
