@@ -17,7 +17,7 @@
   <img src="https://img.shields.io/badge/Engine-Three.js%20WebGL2-58b4ff?style=flat-square&labelColor=0d1420" alt="Three.js WebGL2">
   <img src="https://img.shields.io/badge/HUD-4%20Declarative%20Presets-ffd836?style=flat-square&labelColor=0d1420" alt="4 Declarative HUD Presets">
   <img src="https://img.shields.io/badge/Audio-8--Bit%20Synthwave%20DSP-7ff0cc?style=flat-square&labelColor=0d1420" alt="8-Bit Synthwave DSP">
-  <img src="https://img.shields.io/badge/Tests-16%20Automated%20Checks-48d888?style=flat-square&labelColor=0d1420" alt="16 Automated Checks">
+  <img src="https://img.shields.io/badge/Tests-17%20Automated%20Checks-48d888?style=flat-square&labelColor=0d1420" alt="17 Automated Checks">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-64748b?style=flat-square&labelColor=0d1420" alt="MIT License"></a>
 </p>
 
@@ -139,7 +139,16 @@ Append URL query parameters to any project's `engine/index.html` for zero-edit v
 
 ## Build a New Short
 
-All new video outputs live under **`projects/<topic-slug>/`** (while `examples/` archives reference showcases).
+All new video outputs live under **`projects/<topic-slug>/`** (while `examples/` archives reference showcases and `promo/` holds multi-demo promotional banners).
+
+### 0. Pre-Creation Interview & Sign-Off (`SOP 0`, Interview-First Workflow)
+When starting a new topic with an AI agent, the workflow **does not jump straight into code**. Before scaffolding, the agent proposes a concise 3-act concept draft and runs a **6-point pre-creation interview** (with recommended defaults) so you can confirm or customize:
+1. **Mechanism Variant & Physics Focus** — Exact model/caliber and causal interaction to highlight
+2. **HUD Theme & Layout Preset** — `minimal-kinetic` | `classic-boxed` | `blueprint-plate` | `thermal-telemetry`
+3. **HUD Language** — Default `en` pure-ASCII `FONT_5X7` bitmap (optional Unicode fallback)
+4. **Output Resolution, FPS & Duration** — Default `1080×1920` (`9:16`, `30fps`, `40.0s`), or custom `--out-size` / `--crf` / `--gif`
+5. **Audio Mood & Tempo** — Default `BPM 90` 8-bit dark synthwave + synced mechanical SFX
+6. **Extra Deliverables** — Custom captions, misconception callouts, or promotional banner export
 
 ### 1. Pre-Production Gates (`SOP 0.5`, Mandatory Before Coding)
 1. **Gate 1 (`research.md` + `facts.json`)**: Verify real operating speeds, clearances, flow/rotation vectors, machine taxonomy (`discrete-cycle` | `continuous-flow` | `transient-event`), and document at least 5 engineering misconception traps with primary sources.
@@ -187,8 +196,20 @@ python3 projects/<slug>/scripts/render_video.py --start-sec 16.5 --end-sec 21.0 
 python3 projects/<slug>/scripts/render_video.py --with-qa
 
 # Showcase — Export pixel-crisp 270x480 animated highlight GIF for README
-python3 projects/<slug>/scripts/render_video.py --gif
+python3 projects/<slug>/scripts/render_video.py --gif --gif-segments "1.2-3.2,11.0-13.5,19.0-21.5,33.0-36.0" --gif-fps 12
 ```
+
+#### Flexible Export & UI Override Flags (`render_video.py`)
+
+| Flag | Example | Effect |
+| :--- | :--- | :--- |
+| `--out-size` | `--out-size 720x1280` | Override output MP4 resolution without editing `project.json` |
+| `--fps` / `--crf` | `--fps 30 --crf 19` | Override output frame rate or H.264 quality/size factor (`10–35`) |
+| `--preset` | `--preset blueprint-plate` | Render preview, diagnostic, or MP4 using an alternate HUD theme on the fly |
+| `--start-sec` / `--end-sec` | `--start-sec 16.5 --end-sec 21.0` | Extract a fast partial motion/audio clip in 1–2 seconds |
+| `--times` / `--diag` | `--diag 4.8,11.5,19.5` | Capture timestamped contact sheets for any custom timestamps |
+| `--gif` / `--gif-segments` / `--gif-fps` | `--gif --gif-fps 12` | Export a 2-pass nearest-neighbor animated highlight GIF |
+| `--out` / `--audio` | `--out custom.mp4 --audio alt.wav` | Override output file path or audio track directly |
 
 > Uncompressed `.wav` files are excluded via `.gitignore` and can be reproduced identically via `generate_audio.py`.
 
@@ -256,6 +277,7 @@ tech2mov/
 │   ├── architecture.md             # Deep-dive layered architecture & module contracts
 │   └── ui-customization-guide.md   # Declarative HUD presets, safe zones & slot customization
 ├── examples/                       # Reference showcase archive (turbocharger/)
+├── promo/                          # Official README hero banner builder & multi-demo MP4/GIF exports
 └── projects/                       # Active topic projects & deliverables (watch-escapement/)
 ```
 

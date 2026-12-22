@@ -46,6 +46,7 @@ tech2mov/
 │   └── history.md                         # Versioned code change, numeric diff, debugging, and QA trace log template
 ├── examples/                              # Reference completed project archive (video + all sources, research, logs & QA)
 │   └── turbocharger/                      # [Completed v2.1] Single-scroll exhaust turbocharger (3D cutaway, Minimalist Kinetic UI)
+├── promo/                                 # Official README hero banner & multi-demo promotional video assets/builder
 └── projects/                              # Active workspace folder for topic projects (kebab-case)
     └── watch-escapement/                  # [Completed v1.0] Swiss Lever Watch Escapement (Blueprint Plate UI)
 ```
@@ -102,18 +103,21 @@ When the user provides a reference video file (`.mp4`, `.mov`, `.webm`, etc.):
    - **Copyright / brand safety**: Never copy third-party channel watermarks (e.g., `@8bitengineering`), logos, or promotional text.
    - **Correct kinematic errors**: Do not blindly reproduce engineering shortcuts or errors from the reference video (e.g., reversed rotation direction, missing cam tracks or locking lugs, housing interpenetration, missing magazine follower, mismatch between stated cycle rate and animation speed). Fix them to match real physics in `storyboard.md`.
 
-#### Mode B — Topic Co-Design Mode
-When the user provides only a topic without a reference video (e.g., *"Make a 4-stroke engine video"*, *"Plan a mechanical watch escapement Short"*):
-1. **Do not code immediately — propose a 3-act scenario first**:
-   - **Mechanism breakdown**: Derive the device's real physical single-cycle duration (e.g., `20.0 MS`, `83.0 MS`, `1.00 S`) and `4–6` core stages (e.g., `INTAKE · COMPRESS · IGNITE · EXHAUST`).
-   - **3-act narrative draft**:
-     - **Act 1 (0–3s, Hook)**: Intuitive speed metric (`N CYCLES A SECOND`) + question (`HOW?`) + slow-mo zoom-in
-     - **Act 2 (3–35s, Slow-Mo Breakdown)**: Close-ups ordered along the causal chain (energy source -> transfer -> mechanical conversion -> exhaust/return), including at least one **3D oblique close-up** and one **real-time tracking shot** of a fast-moving part
-     - **Act 3 (35–40s, Real-Speed Payoff)**: `▶ REAL SPEED` continuous high-speed operation + counter progression + reset/reload/zoom-out finale
-   - **Confirm key decisions once (concisely)**: (1) specific variant/mechanism type, (2) HUD language (default `en` English 5×7 bitmap; optional Unicode fallback if explicitly requested), (3) target duration/tempo (default `40.0s`, `BPM 90`), (4) key components/physical details to highlight. *(If the user delegates end-to-end execution, state optimal defaults and proceed immediately.)*
+#### Mode B — Topic Co-Design Mode (Mandatory Pre-Creation Interview Gate!)
+When the user asks to create a new video topic without a reference video (e.g., *"Make a 4-stroke engine video"*, *"Plan a mechanical watch escapement Short"*):
+1. **STOP — Mandatory Pre-Creation Interview (Do NOT scaffold or write code yet!)**:
+   - Never run `init_project.py` or write 3D/timeline/audio code immediately on a bare topic prompt.
+   - First present a concise **3-Act Concept Draft** (real physical period, machine taxonomy `discrete-cycle` | `continuous-flow` | `transient-event`, 4–6 stages, Act 1 Hook / Act 2 Slow-Mo Breakdown / Act 3 Real-Speed or Strobe Payoff) **alongside a 6-point structured interview** with recommended defaults pre-filled:
+     1. **Specific Variant & Engineering Focus**: Exact mechanism/caliber and key physical causality to spotlight
+     2. **HUD Theme & Layout Preset**: `minimal-kinetic` | `classic-boxed` | `blueprint-plate` | `thermal-telemetry` (plus any custom slot/color tweaks)
+     3. **HUD Language**: Default `en` (pure-ASCII `FONT_5X7` bitmap); optional Unicode fallback if requested
+     4. **Output Format, Resolution & Duration**: Default `1080×1920` (9:16, `30fps`, `40.0s`); optional `--out-size` (e.g. `720x1280`), `--crf`, or `--gif` highlight export
+     5. **Audio Mood & Tempo**: Default `BPM 90` 8-bit dark synthwave + synced mechanical SFX (or custom tempo/mood)
+     6. **Special Deliverables & Constraints**: e.g., promotional banner, no-watermark/custom caption, or specific engineering misconceptions to address
+   - **Wait for explicit user sign-off** before running `init_project.py` or editing code. *(Only skip waiting when the user explicitly delegates end-to-end execution in the same message, e.g., "use all your recommended defaults and proceed".)*
 2. **Scenario Sign-off & Scaffolding**:
    ```bash
-   python3 scripts/init_project.py --slug <topic-slug> --title "<Title>" --mode topic --lang en --cycle-ms <MS> --unit MS --stages "<S1,S2,S3,S4>"
+   python3 scripts/init_project.py --slug <topic-slug> --title "<Title>" --mode topic --taxonomy <taxonomy> --ui-preset <preset> --lang en --cycle-ms <MS> --unit MS --stages "<S1,S2,S3,S4>"
    ```
    Confirm `storyboard.md` (sequence timeline + kinematic coordinate contract + 3D anchor table) and `project.json` `kinematicContract.bounds` before implementation.
 
@@ -188,8 +192,9 @@ Never rely solely on LLM memory or jump straight from a topic prompt to 3D model
      `python3 scripts/render_video.py --start-sec 16.5 --end-sec 21.0 --out episodes/ep01-<slug>/assets/qa/clip_test.mp4`
 2. **Stage 2 — High-Speed RGBA Batch Full Render + Auto-QA (`1080×1920`, `30fps`) & Highlight GIF**:
    - After running `generate_audio.py`, run `python3 scripts/render_video.py --with-qa` (standalone QA re-run: `--qa`).
-   - Automated checks: (1) black frame detection (`luma < 2.2`), (2) `ffprobe` streams (`h264 1080x1920 30/1` + `aac 44100Hz 2ch` + duration match), (3) WAV peak clipping / mid-track silence (`>=0.6s`) / RMS scan, (4) automatic 1fps `qa_sheet_*.png` extraction.
-   - To export a pixel-crisp `270×480` animated highlight GIF for the repository README: `python3 scripts/render_video.py --gif` (customize clips via `--gif-segments "a-b,c-d,..."`).
+   - Flexible CLI export overrides (no `project.json` edits required): `--out-size 720x1280`, `--fps 30`, `--crf 17`, `--preset <hud-preset>`, `--start-sec`/`--end-sec`, `--out <path>`, `--audio <wav>`.
+   - Automated checks: (1) black frame detection (`luma < 2.2`), (2) `ffprobe` streams (`h264` matching target resolution/fps + `aac 44100Hz 2ch` + duration match), (3) WAV peak clipping / mid-track silence (`>=0.6s`) / RMS scan, (4) automatic 1fps `qa_sheet_*.png` extraction.
+   - To export a pixel-crisp `270×480` animated highlight GIF for the repository README: `python3 scripts/render_video.py --gif` (customize clips via `--gif-segments "a-b,c-d,..."` and `--gif-fps 12`).
 3. **Stage 3 — Full-Duration Visual Inspection & Logging (Required)**:
    - Inspect `qa_sheet_01_20.png` and `qa_sheet_21_40.png` for typos, overlaps, clipping, or tracking drift; verify **No-Text Readability**; record findings in `project.md` and `history.md`.
 

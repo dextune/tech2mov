@@ -80,6 +80,23 @@ def handle_browser_errors(errors: list[str], allow_errors: bool) -> None:
         raise RuntimeError(f"Aborting due to {len(errors)} browser JS error(s). (Use --allow-errors to ignore)")
 
 
+def parse_size_arg(size_str: str) -> tuple[int, int]:
+    parts = size_str.lower().strip().split("x")
+    if len(parts) != 2:
+        raise ValueError(f"Invalid --out-size format (expected WxH, e.g. 720x1280): {size_str}")
+    w, h = int(parts[0].strip()), int(parts[1].strip())
+    if w <= 0 or h <= 0 or (w % 2 != 0) or (h % 2 != 0):
+        raise ValueError(f"--out-size dimensions must be positive even integers for H.264 yuv420p: {w}x{h}")
+    return w, h
+
+
+def append_url_query(base_url: str, preset: str = "") -> str:
+    if not preset:
+        return base_url
+    sep = "&" if "?" in base_url else "?"
+    return f"{base_url}{sep}preset={preset}"
+
+
 def capture_still_frames(
     project_dir: Path,
     timestamps: list[float],
@@ -90,10 +107,11 @@ def capture_still_frames(
     fps: int,
     add_header: bool = True,
     allow_errors: bool = False,
+    preset: str = "",
 ) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     httpd, port = start_workspace_server()
-    url = build_engine_url(port, project_dir)
+    url = append_url_query(build_engine_url(port, project_dir), preset)
     saved_paths: list[Path] = []
     errors: list[str] = []
 
@@ -194,6 +212,8 @@ def render_video_fast(
     end_sec: float,
     batch_size: int = 24,
     allow_errors: bool = False,
+    crf: int = 17,
+    preset: str = "",
 ) -> dict:
     """Encodes at high speed via RGBA batch streaming while checking for black/frozen frame anomalies."""
     output_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -203,7 +223,7 @@ def render_video_fast(
     clip_dur = frame_count / float(fps)
 
     httpd, port = start_workspace_server()
-    url = build_engine_url(port, project_dir)
+    url = append_url_query(build_engine_url(port, project_dir), preset)
     errors: list[str] = []
 
     ffmpeg_cmd = [
@@ -222,7 +242,7 @@ def render_video_fast(
             "-vf", f"scale={out_w}:{out_h}:flags=neighbor,format=yuv420p",
             "-c:v", "libx264",
             "-preset", "medium",
-            "-crf", "17",
+            "-crf", str(max(10, min(35, int(crf)))),
         ]
     )
     if has_audio:
@@ -540,6 +560,15 @@ def main() -> None:
     parser.add_argument("--start-sec", type=float, default=0.0, help="Optional clip start time in seconds")
     parser.add_argument("--end-sec", type=float, default=-1.0, help="Optional clip end time in seconds")
     parser.add_argument("--batch-size", type=int, default=24, help="RGBA frame batch size per browser IPC call")
+    parser.add_argument("--out-size", default="", help="Override output video dimensions (WxH, e.g. 720x1280 or 1080x1920)")
+    parser.add_argument("--fps", type=int, default=0, help="Override output frame rate (default: project.json video.fps)")
+    parser.add_argument("--crf", type=int, default=17, help="H.264 CRF quality factor (10-35, lower is higher quality; default 17)")
+    parser.add_argument(
+        "--preset",
+        default="",
+        choices=["", "classic-boxed", "minimal-kinetic", "blueprint-plate", "thermal-telemetry"],
+        help="Optional HUD preset override passed via ?preset= without editing project.json",
+    )
     parser.add_argument("--allow-errors", action="store_true", help="Do not fail on browser JS errors")
     parser.add_argument("--out", default="", help="Override output MP4 path")
     parser.add_argument("--audio", default="", help="Override input WAV path")
@@ -553,7 +582,9 @@ def main() -> None:
     native_h = int(vid.get("nativeHeight", 480))
     out_w = int(vid.get("outputWidth", 1080))
     out_h = int(vid.get("outputHeight", 1920))
-    fps = int(vid.get("fps", 30))
+    if args.out_size:
+        out_w, out_h = parse_size_arg(args.out_size)
+    fps = int(args.fps) if args.fps > 0 else int(vid.get("fps", 30))
     duration_sec = float(vid.get("durationSec", 40.0))
 
     episode_id = cfg.get("episode", f"ep01-{cfg['slug']}")
@@ -565,7 +596,7 @@ def main() -> None:
     if args.preview:
         ts = parse_times_arg(args.times) if args.times else cfg.get("previewTimes", [0.2, 4.0, 8.0, 12.0, 18.0, 24.0, 30.0, 36.0])
         paths = capture_still_frames(
-            project_dir, ts, assets_dir / "preview", "preview", native_w, native_h, fps, True, args.allow_errors
+            project_dir, ts, assets_dir / "preview", "preview", native_w, native_h, fps, True, args.allow_errors, args.preset
         )
         sheet = assets_dir / "preview" / "preview_sheet.png"
         build_contact_sheet(paths, sheet, cols=5, tile_w=native_w, tile_h=native_h + HEADER_H)
@@ -573,7 +604,7 @@ def main() -> None:
     elif args.diag:
         ts = parse_times_arg(args.diag)
         paths = capture_still_frames(
-            project_dir, ts, qa_dir, "diag", native_w, native_h, fps, True, args.allow_errors
+            project_dir, ts, qa_dir, "diag", native_w, native_h, fps, True, args.allow_errors, args.preset
         )
         sheet = qa_dir / "diag_sheet.png"
         build_contact_sheet(paths, sheet, cols=min(5, len(paths)), tile_w=native_w, tile_h=native_h + HEADER_H)
@@ -600,6 +631,8 @@ def main() -> None:
             end_sec=e_sec,
             batch_size=max(1, args.batch_size),
             allow_errors=args.allow_errors,
+            crf=args.crf,
+            preset=args.preset,
         )
         if args.with_qa:
             expected_clip = e_sec - s_sec

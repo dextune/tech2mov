@@ -34,6 +34,27 @@ from scripts.lib.runtime_env import (
     find_ffprobe_bin,
     find_playwright_chromium,
 )
+from scripts.render_pipeline import append_url_query, parse_segments_arg, parse_size_arg
+
+
+class TestRenderHelpers(unittest.TestCase):
+    def test_parse_size_and_segments_and_preset_query(self) -> None:
+        self.assertEqual(parse_size_arg("720x1280"), (720, 1280))
+        self.assertEqual(parse_size_arg("1080X1920"), (1080, 1920))
+        with self.assertRaises(ValueError):
+            parse_size_arg("721x1280")  # odd width invalid for yuv420p
+        with self.assertRaises(ValueError):
+            parse_size_arg("invalid")
+
+        self.assertEqual(parse_segments_arg("1.2-3.2, 10.0-12.5"), [(1.2, 3.2), (10.0, 12.5)])
+        self.assertEqual(
+            append_url_query("http://127.0.0.1:8080/index.html", "blueprint-plate"),
+            "http://127.0.0.1:8080/index.html?preset=blueprint-plate",
+        )
+        self.assertEqual(
+            append_url_query("http://127.0.0.1:8080/index.html", ""),
+            "http://127.0.0.1:8080/index.html",
+        )
 
 
 class TestRuntimeEnv(unittest.TestCase):
