@@ -1,0 +1,38 @@
+{
+  "slug": "pixel-rifle-shorts",
+  "title": "How Automatic Rifles Work (AK-47 3D Cutaway)",
+  "mode": "reference",
+  "created": "2026-12-20",
+  "episode": "ep01-automatic-rifle",
+  "exportFile": "how-automatic-rifles-work.mp4",
+  "hudLanguage": "en",
+  "video": {
+    "nativeWidth": 270,
+    "nativeHeight": 480,
+    "outputWidth": 1080,
+    "outputHeight": 1920,
+    "fps": 30,
+    "durationSec": 40.0
+  },
+  "cycle": {
+    "totalMs": 83.0,
+    "unit": "MS",
+    "totalLabel": "OF 83 MS",
+    "stages": ["FIRE", "GAS", "UNLOCK", "EJECT", "FEED", "LOCK"]
+  },
+  "previewTimes": [0.2, 4.1, 7.5, 10.6, 14.5, 18.2, 22.0, 27.6, 31.8, 35.8],
+  "diagTimes": [4.8, 8.6, 18.5, 24.1, 30.5, 36.0],
+  "kinematicContract": {
+    "modelModule": "./engine/src/rifleModel.js",
+    "modelClass": "AutomaticRifleScene",
+    "timelineModule": "./engine/src/timeline.js",
+    "assertionsModule": "./scripts/assertions.mjs",
+    "minAnchors": 18,
+    "bounds": {
+      "boltCarrierX": [-4.25, 0.01],
+      "boltHeadX": [-4.20, 0.01],
+      "magRoundsCount": [0, 30],
+      "firingPinOffset": [-0.01, 0.15]
+    }
+  }
+}

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>How Automatic Rifles Work — 8-Bit 3D Cutaway Engine</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #stage {
+      position: relative;
+      width: 270px;
+      height: 480px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 270px;
+      height: 480px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="glCanvas" width="270" height="480"></canvas>
+    <canvas id="hudCanvas" width="270" height="480"></canvas>
+  </div>
+
+  <script type="module">
+    import * as THREE from './node_modules/three/build/three.module.js';
+    import { PixelPostPipeline } from './src/pixelShader.js';
+    import { AutomaticRifleScene } from './src/rifleModel.js';
+    import { PixelHUD } from './src/hudCanvas.js';
+    import { evaluateTimeline } from './src/timeline.js';
+
+    const W = 270;
+    const H = 480;
+    const FPS = 30;
+    const TOTAL_FRAMES = 1200; // 40.0s
+
+    const glCanvas = document.getElementById('glCanvas');
+    const hudCanvas = document.getElementById('hudCanvas');
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas: glCanvas,
+      antialias: false,
+      preserveDrawingBuffer: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setPixelRatio(1);
+    renderer.setSize(W, H, false);
+    renderer.autoClear = false;
+
+    const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 120);
+    const pipeline = new PixelPostPipeline(renderer, W, H);
+    const rifle = new AutomaticRifleScene();
+    const hud = new PixelHUD(hudCanvas, W, H);
+
+    // Final 270x480 composite canvas (WebGL + HUD) -> for fast PNG export
+    const compCanvas = document.createElement('canvas');
+    compCanvas.width = W;
+    compCanvas.height = H;
+    const compCtx = compCanvas.getContext('2d');
+    compCtx.imageSmoothingEnabled = false;
+
+    /**
+     * Deterministically render a single frame by frame index (0..1199) or time (sec)
+     */
+    function renderAtTime(t) {
+      const { camera: camState, mech, hud: hudState } = evaluateTimeline(t);
+
+      // 1. Update camera
+      camera.fov = camState.fov;
+      camera.position.set(camState.pos[0], camState.pos[1], camState.pos[2]);
+      camera.lookAt(camState.look[0], camState.look[1], camState.look[2]);
+      camera.updateMatrixWorld(true);
+      camera.updateProjectionMatrix();
+
+      // 2. Apply 3D mechanical state & run pixel post-processing render
+      rifle.applyMechState(mech, t);
+      rifle.scene.updateMatrixWorld(true);
+      pipeline.render(rifle.scene, camera);
+
+      // 3. Draw 2D pixel HUD
+      hud.clear();
+
+      // 3D projected arrows
+      for (const arr of hudState.arrows) {
+        if (arr.type === 'line') {
+          const p0 = rifle.projectWorld(arr.fromWorld[0], arr.fromWorld[1], arr.fromWorld[2], camera, W, H);
+          const p1 = rifle.projectWorld(arr.toWorld[0], arr.toWorld[1], arr.toWorld[2], camera, W, H);
+          hud.drawYellowArrow([p0, p1]);
+        } else if (arr.type === 'arc') {
+          // XY-plane arc arrow (hammer rotation, etc.)
+          const pts = [];
+          const steps = 12;
+          const [cx, cy, cz] = arr.centerWorld;
+          for (let i = 0; i <= steps; i++) {
+            const a = arr.a0 + ((arr.a1 - arr.a0) * i) / steps;
+            const wx = cx + Math.cos(a) * arr.radius;
+            const wy = cy + Math.sin(a) * arr.radius;
+            pts.push(rifle.projectWorld(wx, wy, cz, camera, W, H));
+          }
+          hud.drawYellowArrow(pts);
+        } else if (arr.type === 'arc3D') {
+          // YZ-plane arc arrow (rotating bolt TEETH rotation!)
+          const pts = [];
+          const steps = 14;
+          const [cx, cy, cz] = arr.centerWorld;
+          for (let i = 0; i <= steps; i++) {
+            const a = arr.a0 + ((arr.a1 - arr.a0) * i) / steps;
+            const wy = cy + Math.cos(a) * arr.radius;
+            const wz = cz + Math.sin(a) * arr.radius;
+            pts.push(rifle.projectWorld(cx, wy, wz, camera, W, H));
+          }
+          hud.drawYellowArrow(pts);
+        }
+      }
+
+      // 3D projected callout labels
+      for (const c of hudState.callouts) {
+        const pt = rifle.projectAnchor(c.anchor, camera, W, H);
+        if (pt && pt.z < 1) {
+          hud.drawCallout(c.label, pt.x, pt.y, c.ox, c.oy);
+        }
+      }
+
+      // Fixed UI panels
+      hud.drawSpeedBadge(hudState.speedBadge);
+      hud.drawIntroCard(hudState.introCard);
+      hud.drawTitleBox(hudState.titleBox);
+      hud.drawTimelineBar(hudState.timeline);
+      hud.drawRoundsCounter(hudState.roundsCounter);
+    }
+
+    // Expose API for Playwright renderer
+    window.ENGINE_META = { width: W, height: H, fps: FPS, totalFrames: TOTAL_FRAMES };
+    window.renderFrameDataUrl = (frameIndex) => {
+      const t = frameIndex / FPS;
+      renderAtTime(t);
+      compCtx.clearRect(0, 0, W, H);
+      compCtx.drawImage(glCanvas, 0, 0);
+      compCtx.drawImage(hudCanvas, 0, 0);
+      return compCanvas.toDataURL('image/png');
+    };
+    window.renderAtTime = renderAtTime;
+    window.__ENGINE_READY = true;
+
+    // If URL has ?preview=1, run real-time browser preview; if ?t=<sec>, render static frame at that time
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('preview') === '1') {
+      const start = performance.now();
+      const loop = () => {
+        const t = ((performance.now() - start) / 1000) % 40.0;
+        renderAtTime(t);
+        requestAnimationFrame(loop);
+      };
+      loop();
+    } else if (params.has('t')) {
+      const tVal = parseFloat(params.get('t'));
+      renderAtTime(Number.isFinite(tVal) ? tVal : 0);
+    } else {
+      // Render initial frame at t=0
+      renderAtTime(0);
+    }
+  </script>
+</body>
+</html>

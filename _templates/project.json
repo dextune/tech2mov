@@ -1,0 +1,35 @@
+{
+  "slug": "<topic-slug>",
+  "title": "<Project Title>",
+  "mode": "topic",
+  "created": "YYYY-MM-DD",
+  "episode": "ep01-<topic-slug>",
+  "exportFile": "<topic-slug>.mp4",
+  "hudLanguage": "en",
+  "video": {
+    "nativeWidth": 270,
+    "nativeHeight": 480,
+    "outputWidth": 1080,
+    "outputHeight": 1920,
+    "fps": 30,
+    "durationSec": 40.0
+  },
+  "cycle": {
+    "totalMs": 83.0,
+    "unit": "MS",
+    "totalLabel": "OF 83 MS",
+    "stages": ["STAGE 1", "STAGE 2", "STAGE 3", "STAGE 4"]
+  },
+  "previewTimes": [0.3, 4.0, 8.0, 12.0, 16.5, 20.5, 25.0, 29.5, 34.0, 37.5],
+  "diagTimes": [4.5, 9.0, 18.0, 24.0, 31.0, 36.0],
+  "kinematicContract": {
+    "modelModule": "./engine/src/subjectModel.js",
+    "modelClass": "SubjectCutawayScene",
+    "timelineModule": "./engine/src/timeline.js",
+    "assertionsModule": "./scripts/assertions.mjs",
+    "minAnchors": 4,
+    "bounds": {
+      "pistonX": [-4.5, 4.5]
+    }
+  }
+}

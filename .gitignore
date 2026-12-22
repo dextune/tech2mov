@@ -1,0 +1,24 @@
+# Dependencies & Python cache
+node_modules/
+**/node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Regenerable uncompressed audio & temporary single-frame captures
+*.wav
+**/assets/preview/preview_[0-9]*.png
+**/assets/qa/diag_[0-9]*.png
+**/assets/qa/diag/
+**/assets/qa/diag_v2/
+**/assets/qa/diag_sheet_12.png
+**/assets/qa/diag_sheet_v2.png
+**/assets/qa/verify_08s.png
+**/assets/qa/_tmp_*/
+**/assets/qa/clip_*.mp4

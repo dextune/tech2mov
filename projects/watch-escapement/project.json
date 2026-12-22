@@ -1,0 +1,65 @@
+{
+  "slug": "watch-escapement",
+  "title": "How Mechanical Watches Work",
+  "mode": "topic",
+  "created": "2026-12-20",
+  "episode": "ep01-watch-escapement",
+  "exportFile": "watch-escapement.mp4",
+  "hudLanguage": "en",
+  "video": {
+    "nativeWidth": 270,
+    "nativeHeight": 480,
+    "outputWidth": 1080,
+    "outputHeight": 1920,
+    "fps": 30,
+    "durationSec": 40.0
+  },
+  "cycle": {
+    "totalMs": 125.0,
+    "unit": "MS",
+    "totalLabel": "OF 125 MS",
+    "stages": [
+      "UNLOCK",
+      "IMPULSE",
+      "DROP",
+      "SWING"
+    ]
+  },
+  "previewTimes": [
+    0.4,
+    1.6,
+    5.0,
+    11.5,
+    14.5,
+    20.8,
+    26.5,
+    29.7,
+    36.0,
+    39.0
+  ],
+  "diagTimes": [
+    1.5,
+    4.8,
+    13.5,
+    20.8,
+    29.7,
+    36.2
+  ],
+  "kinematicContract": {
+    "modelModule": "./engine/src/watchEscapementModel.js",
+    "modelClass": "WatchEscapementScene",
+    "timelineModule": "./engine/src/timeline.js",
+    "assertionsModule": "./scripts/assertions.mjs",
+    "minAnchors": 12,
+    "bounds": {
+      "palletAngleRad": [
+        -0.22,
+        0.22
+      ],
+      "balanceAngleRad": [
+        -2.25,
+        2.25
+      ]
+    }
+  }
+}

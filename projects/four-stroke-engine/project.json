@@ -1,0 +1,80 @@
+{
+  "slug": "four-stroke-engine",
+  "title": "How 4-Stroke Engines Work",
+  "mode": "topic",
+  "created": "2026-12-20",
+  "episode": "ep01-four-stroke-engine",
+  "exportFile": "four-stroke-engine.mp4",
+  "hudLanguage": "en",
+  "video": {
+    "nativeWidth": 270,
+    "nativeHeight": 480,
+    "outputWidth": 1080,
+    "outputHeight": 1920,
+    "fps": 30,
+    "durationSec": 40.0
+  },
+  "cycle": {
+    "totalMs": 20.0,
+    "unit": "MS",
+    "totalLabel": "OF 20 MS",
+    "stages": [
+      "INTAKE",
+      "COMPRESS",
+      "POWER",
+      "EXHAUST"
+    ]
+  },
+  "previewTimes": [
+    0.4,
+    1.5,
+    5.5,
+    9.0,
+    14.0,
+    18.8,
+    22.0,
+    25.2,
+    29.5,
+    33.2,
+    36.0,
+    39.2
+  ],
+  "diagTimes": [
+    1.5,
+    3.0,
+    6.8,
+    14.0,
+    18.8,
+    21.8,
+    25.2,
+    29.8,
+    33.4,
+    36.2,
+    39.2
+  ],
+  "kinematicContract": {
+    "modelModule": "./engine/src/fourStrokeEngineModel.js",
+    "modelClass": "FourStrokeEngineScene",
+    "timelineModule": "./engine/src/timeline.js",
+    "assertionsModule": "./scripts/assertions.mjs",
+    "minAnchors": 12,
+    "bounds": {
+      "crankDeg": [
+        0.0,
+        720.0
+      ],
+      "pistonY": [
+        -1.01,
+        3.01
+      ],
+      "intakeValveLift": [
+        0.0,
+        0.86
+      ],
+      "exhaustValveLift": [
+        0.0,
+        0.86
+      ]
+    }
+  }
+}
