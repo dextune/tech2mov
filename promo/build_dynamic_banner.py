@@ -4,11 +4,11 @@ Dynamic Dual-Demo Banner Video Builder (promo/build_dynamic_banner.py)
 - Uses the cleaned uploaded white Tech2Mov banner (left pixel logo + bottom footer intact,
   ZERO text labels underneath either video!).
 - Silky cubic ease-in-out choreography:
-    0.00-2.50s : Dynamic dual side-by-side live playback (Turbocharger cyan blast + Watch ruby spark/lock)
+    0.00-2.50s : Dynamic dual side-by-side live playback (Turbocharger cyan blast + Hydroelectric Dam Francis turbine)
     2.50-3.40s : Smooth ease-in-out expansion of Video 1 (Turbocharger) across BOTH slots (752x640,
                  aspect-preserving center cutaway crop — ZERO stretching!), Video 2 scales & fades out
     3.40-14.60s: Video 1 fills the entire combined right stage (wastegate bypass jet -> 150K RPM climax)
-   14.60-15.40s: Smooth ease-in-out return back to Dual layout (Video 2 fades back in at 4 Hz real speed)
+   14.60-15.40s: Smooth ease-in-out return back to Dual layout (Video 2 fades back in at 300 RPM full dam cutaway)
    15.40-16.00s: Clean Dual finale hold
 """
 from __future__ import annotations
@@ -32,9 +32,10 @@ PROMO_DIR = WORKSPACE_ROOT / "promo"
 ASSETS_DIR = PROMO_DIR / "assets"
 EXPORTS_DIR = PROMO_DIR / "exports"
 TURBO_MP4 = WORKSPACE_ROOT / "examples" / "turbocharger" / "exports" / "turbocharger.mp4"
-WATCH_MP4 = WORKSPACE_ROOT / "examples" / "watch-escapement" / "exports" / "watch-escapement.mp4"
+DAM_MP4 = WORKSPACE_ROOT / "examples" / "hydroelectric-dam" / "exports" / "hydroelectric-dam.mp4"
 OUT_WAV = ASSETS_DIR / "dynamic_soundtrack.wav"
 OUT_MP4 = EXPORTS_DIR / "tech2mov-brochure.mp4"
+OUT_GIF = EXPORTS_DIR / "tech2mov-brochure.gif"
 QA_SHEET = PROMO_DIR / "brochure_qa_sheet.png"
 
 FPS = 30
@@ -238,11 +239,11 @@ def main() -> None:
 
     # Dynamic non-stop action slices (NO slow static intro cards!):
     #   Turbocharger: 22.5s -> 38.5s (cyan compressor blast -> wastegate fire jet -> 150K RPM dual-flow climax!)
-    #   Watch Escapement: 26.8s -> 36.8s (ruby drop spark burst -> lock -> 4 Hz real-speed ticking!)
+    #   Hydroelectric Dam: 20.0s -> 36.0s (Francis turbine wicket-gate surge -> full 300 RPM 100 MW cutaway finale!)
     print("[Decode] Loading dynamic slices from both demos...")
     turbo_frames = decode_video_frames(ffmpeg, TURBO_MP4, 22.5, DUR, 540, 960)
-    watch_frames = decode_video_frames(ffmpeg, WATCH_MP4, 26.8, DUR, 540, 960)
-    print(f"[Decode] turbo={len(turbo_frames)} frames, watch={len(watch_frames)} frames")
+    dam_frames = decode_video_frames(ffmpeg, DAM_MP4, 20.0, DUR, 540, 960)
+    print(f"[Decode] turbo={len(turbo_frames)} frames, dam={len(dam_frames)} frames")
 
     # Pipe crisp RGBA->RGB frames directly into FFmpeg (exact 30fps, 1280x720, yuv420p tv bt709)
     enc = subprocess.Popen(
@@ -285,7 +286,7 @@ def main() -> None:
 
             canvas = banner.copy()
 
-            # Video 2 (Watch Escapement): gently shrinks (1.0 -> 0.92), shifts slightly right, and fades out
+            # Video 2 (Hydroelectric Dam): gently shrinks (1.0 -> 0.92), shifts slightly right, and fades out
             v2_op = max(0.0, 1.0 - e * 1.35)
             if v2_op > 0.01:
                 s2 = lerp(1.0, 0.92, e)
@@ -293,8 +294,8 @@ def main() -> None:
                 h2 = SLOT_R[3] * s2
                 x2 = SLOT_R[0] + (SLOT_R[2] - w2) * 0.5 + e * 28.0
                 y2 = SLOT_R[1] + (SLOT_R[3] - h2) * 0.5
-                wf = watch_frames[min(f, len(watch_frames) - 1)]
-                paste_rounded_panel(canvas, wf, x2, y2, w2, h2, opacity=v2_op, radius=12)
+                df = dam_frames[min(f, len(dam_frames) - 1)]
+                paste_rounded_panel(canvas, df, x2, y2, w2, h2, opacity=v2_op, radius=12)
 
             # Video 1 (Turbocharger): smoothly expands from SLOT_L (360x640) -> SLOT_FULL (752x640)
             # Aspect-preserving center cutaway crop (no stretching!)
@@ -328,6 +329,19 @@ def main() -> None:
         check=True,
     )
 
+    # Export crisp animated hero GIF for GitHub README (720x405 @ 10fps, 2-pass palette, <5 MB)
+    subprocess.run(
+        [
+            ffmpeg, "-y", "-v", "error",
+            "-i", str(OUT_MP4),
+            "-filter_complex",
+            "[0:v]fps=10,scale=720:405:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=3",
+            "-loop", "0",
+            str(OUT_GIF),
+        ],
+        check=True,
+    )
+
     probe = subprocess.run(
         [
             ffprobe, "-v", "error",
@@ -338,6 +352,7 @@ def main() -> None:
         check=True, capture_output=True, text=True,
     )
     print(f"[DONE] {OUT_MP4} ({OUT_MP4.stat().st_size / (1024 * 1024):.2f} MB)")
+    print(f"[DONE] {OUT_GIF} ({OUT_GIF.stat().st_size / (1024 * 1024):.2f} MB)")
     print(probe.stdout)
 
 
